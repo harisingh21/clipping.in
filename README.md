@@ -2,6 +2,15 @@
   <img src="static/clipping-logo-3d.svg" alt="clipping.in 3D logo" width="300" />
 </p>
 
+<p align="center">
+  <a href="https://codespaces.new/harisingh21/clipping.in">
+    <img src="https://github.com/codespaces/badge.svg" alt="Open in GitHub Codespaces" />
+  </a>
+  <a href="https://render.com/deploy?repo=https://github.com/harisingh21/clipping.in">
+    <img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render" />
+  </a>
+</p>
+
 # clipping.in — 3D Automated Video Highlight Extraction & Dynamic Pay-Per-Publish System
 
 An interconnected **two-UI + FastAPI backend** platform with an **ultra-3D Non-Linear Video Editing (NLE)** interface that extracts peak `9:16` vertical Shorts from long-form videos using multimodal AI (**PyTorch MRHiSumHighlightNet + scikit-learn RidgeRegression (.pkl) + Librosa RMS + OpenAI Whisper + OpenCV face tracking + FFmpeg**), self-trains continuously on uploads and creator publish feedback, and generates automated **ReportLab A4 PDF invoices** at `Rs. 15.00 INR` per published clip.
@@ -19,13 +28,10 @@ chmod +x launch_clipping.sh && ./launch_clipping.sh
 ```
 
 ### 2. One-Click Open in Browser (GitHub Codespaces)
-After pushing this repository to your GitHub account, anyone can open it directly in **GitHub Codespaces** using `.devcontainer/devcontainer.json`:
-- Replace `<YOUR_USERNAME>/<YOUR_REPO>` in the link below:
-  - `https://codespaces.new/<YOUR_USERNAME>/<YOUR_REPO>`
-- Codespaces automatically installs `ffmpeg` and `requirements.txt`, starts `uvicorn main:app --host 0.0.0.0 --port 8000`, and forwards port `8000` with live preview.
+Click **Open in GitHub Codespaces** above (or visit **`https://codespaces.new/harisingh21/clipping.in`**). Codespaces uses `.devcontainer/devcontainer.json` to automatically install `ffmpeg` and `requirements.txt`, run `uvicorn main:app --host 0.0.0.0 --port 8000`, and open the live app preview in your browser.
 
 ### 3. One-Click Cloud Deploy (Render / Docker)
-- **Render Blueprint (`render.yaml`):** Connect this GitHub repo in Render (`New +` -> `Blueprint`) — `render.yaml` + `Dockerfile` automatically configure FFmpeg, Python dependencies, port `8000`, and default env vars.
+- **Render Blueprint (`render.yaml`):** Click the **Deploy to Render** button above (`https://render.com/deploy?repo=https://github.com/harisingh21/clipping.in`) — `render.yaml` + `Dockerfile` automatically configure FFmpeg, Python dependencies, port `8000`, and default env vars.
 - **Docker:**
 ```bash
 docker build -t clipping-in .
