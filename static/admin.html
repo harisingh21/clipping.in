@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="/static/clipping-icon-3d.svg" />
+  <title>clipping.in — Ultra-3D Editing Ops, Backups &amp; Telemetry Deck</title>
+  <style>
+    :root {
+      --bg: #030407;
+      --elev: rgba(13, 16, 25, 0.86);
+      --card: rgba(17, 20, 32, 0.9);
+      --soft: rgba(28, 33, 50, 0.92);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-hi: rgba(255, 255, 255, 0.18);
+      --text: #f8fafc;
+      --dim: #94a3b8;
+      --muted: #64748b;
+      --coral: #ff3b5c;
+      --cyan: #22d3ee;
+      --violet: #a855f7;
+      --emerald: #10b981;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --grad: linear-gradient(135deg, #22d3ee 0%, #6366f1 52%, #ff3b5c 100%);
+      --bezel-3d:
+        0 28px 65px -18px rgba(0, 0, 0, 0.88),
+        0 12px 26px -10px rgba(0, 0, 0, 0.68),
+        0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+        0 1.5px 0 0 rgba(255, 255, 255, 0.18) inset,
+        0 -2px 0 0 rgba(0, 0, 0, 0.6) inset;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+      background:
+        radial-gradient(ellipse 85% 50% at 20% -5%, rgba(34, 211, 238, 0.12), transparent 60%),
+        radial-gradient(ellipse 75% 45% at 85% 0%, rgba(255, 59, 92, 0.10), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    #bg3d { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -3; pointer-events: none; }
+
+    .studio-floor {
+      position: fixed;
+      inset: -10% -20% -35% -20%;
+      z-index: -2;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(34, 211, 238, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(34, 211, 238, 0.045) 1px, transparent 1px);
+      background-size: 56px 56px;
+      transform: perspective(900px) rotateX(68deg) translateY(34vh);
+      mask-image: radial-gradient(ellipse 68% 60% at 50% 45%, rgba(0, 0, 0, 0.85), transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse 68% 60% at 50% 45%, rgba(0, 0, 0, 0.85), transparent 80%);
+    }
+
+    .ambient-orbs { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(110px); opacity: 0.25; animation: orbFloat 18s ease-in-out infinite alternate; }
+    .orb-1 { width: 520px; height: 520px; background: #06b6d4; top: -160px; left: -120px; }
+    .orb-2 { width: 480px; height: 480px; background: #ff3b5c; top: -150px; right: -100px; opacity: 0.16; animation-delay: -6s; }
+    @keyframes orbFloat { 0% { transform: translate3d(0, 0, 0) scale(1); } 100% { transform: translate3d(38px, 32px, 22px) scale(1.1); } }
+
+    .mono { font-family: var(--mono); }
+
+    /* Ultra-3D Vault Lock Screen */
+    .lock-screen { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    .lock-card {
+      width: min(490px, 100%);
+      backdrop-filter: blur(24px) saturate(155%);
+      background: linear-gradient(165deg, rgba(19, 24, 38, 0.92), rgba(8, 10, 16, 0.97));
+      border: 1px solid rgba(34, 211, 238, 0.34);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: var(--bezel-3d);
+      transform: perspective(1000px) rotateX(3deg) rotateY(-2deg);
+      transition: transform 0.25s cubic-bezier(.2,.8,.2,1);
+    }
+    .lock-card:hover { transform: perspective(1000px) rotateX(0deg) rotateY(0deg); }
+
+    .vault-topbar {
+      padding: 10px 20px;
+      background: linear-gradient(180deg, rgba(28, 34, 52, 0.96), rgba(14, 18, 28, 0.96));
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--dim);
+    }
+
+    .vault-body { padding: 28px 30px 30px; }
+    .ops-pill { display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; padding: 4px 11px; border-radius: 7px; background: rgba(34, 211, 238, 0.14); color: var(--cyan); border: 1px solid rgba(34, 211, 238, 0.38); margin-bottom: 12px; }
+    .ops-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--coral); box-shadow: 0 0 8px var(--coral); }
+
+    input.key-input { width: 100%; background: rgba(6, 8, 13, 0.94); border: 1px solid rgba(255, 255, 255, 0.12); color: var(--text); padding: 12px 14px; border-radius: 11px; font-size: 0.94rem; outline: none; margin: 12px 0; box-shadow: 0 2px 8px rgba(0,0,0,0.45) inset; }
+    input.key-input:focus { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.22); }
+
+    /* Floating 3D Ops Navbar */
+    .navbar { position: sticky; top: 12px; z-index: 30; max-width: 1460px; margin: 12px auto 0; padding: 0 22px; }
+    .nav-inner {
+      backdrop-filter: blur(24px) saturate(155%);
+      background: linear-gradient(180deg, rgba(18, 22, 34, 0.88), rgba(9, 11, 17, 0.94));
+      border: 1px solid var(--border-hi);
+      box-shadow: var(--bezel-3d);
+      border-radius: 18px;
+      padding: 11px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      position: relative;
+    }
+    .nav-inner::before { content: ""; position: absolute; left: 24px; right: 24px; top: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.75), rgba(168, 85, 247, 0.75), rgba(255, 59, 92, 0.75), transparent); }
+
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-icon { width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center; transform: perspective(450px) rotateY(-12deg) rotateX(8deg); transition: transform 0.25s cubic-bezier(.2,.8,.2,1); }
+    .brand:hover .brand-icon { transform: perspective(450px) rotateY(10deg) rotateX(-6deg) scale(1.06); }
+    .brand-icon img { width: 100%; height: 100%; display: block; object-fit: contain; }
+    .brand-wordmark { height: 34px; width: auto; display: block; filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.7)); }
+    .tally-pill { display: inline-flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 0.65rem; font-weight: 700; padding: 2px 7px; border-radius: 5px; background: rgba(16, 185, 129, 0.14); border: 1px solid rgba(16, 185, 129, 0.4); color: #6ee7b7; margin-left: 6px; }
+
+    .btn { border: none; border-radius: 10px; padding: 8px 14px; font-size: 0.82rem; font-weight: 650; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; transition: transform 0.15s ease, box-shadow 0.2s ease; }
+    .btn:hover:not(:disabled) { transform: translate3d(0, -2px, 6px); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--grad); color: white; font-weight: 750; box-shadow: 0 12px 26px rgba(34,211,238,0.28), 0 1px 0 rgba(255,255,255,0.4) inset; }
+    .btn-emerald { background: linear-gradient(135deg, #34d399, #10b981); color: #022c22; font-weight: 800; box-shadow: 0 10px 22px rgba(16,185,129,0.28), 0 1px 0 rgba(255,255,255,0.45) inset; }
+    .btn-ghost { background: linear-gradient(180deg, rgba(30, 35, 52, 0.9), rgba(19, 23, 36, 0.94)); color: var(--text); border: 1px solid rgba(255, 255, 255, 0.11); box-shadow: 0 4px 12px rgba(0,0,0,0.35), 0 1px 0 rgba(255,255,255,0.08) inset; }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    .btn-sm { padding: 6px 11px; font-size: 0.76rem; }
+
+    .container { max-width: 1460px; margin: 0 auto; padding: 24px 22px 80px; }
+
+    /* Ultra-3D KPI Studio Meters */
+    .kpi-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; margin-bottom: 22px; }
+    @media (max-width: 1140px) { .kpi-grid { grid-template-columns: repeat(3, 1fr); } }
+    @media (max-width: 640px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .kpi {
+      backdrop-filter: blur(20px);
+      background: linear-gradient(160deg, rgba(22, 26, 40, 0.9), rgba(9, 11, 18, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 17px;
+      padding: 15px 16px;
+      box-shadow: var(--bezel-3d);
+      transition: transform 0.2s cubic-bezier(.2,.8,.2,1), border-color 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    .kpi::after { content: ""; position: absolute; top: 0; left: 14px; right: 14px; height: 2px; background: linear-gradient(90deg, transparent, rgba(34, 211, 238, 0.55), transparent); opacity: 0.5; }
+    .kpi:hover { transform: perspective(800px) translate3d(0, -5px, 14px) rotateX(3deg); border-color: rgba(34, 211, 238, 0.52); }
+    .kpi-label { font-family: var(--mono); font-size: 0.69rem; color: var(--dim); text-transform: uppercase; letter-spacing: 0.06em; }
+    .kpi-val { font-size: 1.52rem; font-weight: 900; margin-top: 5px; letter-spacing: -0.02em; }
+    .kpi-sub { font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+
+    .split-grid { display: grid; grid-template-columns: 455px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 1080px) { .split-grid { grid-template-columns: 1fr; } }
+
+    .panel {
+      backdrop-filter: blur(20px) saturate(140%);
+      background: linear-gradient(165deg, rgba(18, 22, 35, 0.9), rgba(9, 11, 18, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 19px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: var(--bezel-3d);
+    }
+
+    .panel h2 { margin: 0 0 13px; font-size: 0.96rem; display: flex; justify-content: space-between; align-items: center; padding-bottom: 9px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); gap: 8px; flex-wrap: wrap; }
+
+    .job-item {
+      background: linear-gradient(180deg, rgba(16, 20, 32, 0.9), rgba(10, 13, 22, 0.95));
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 12px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255,255,255,0.06) inset;
+      transition: transform 0.16s ease, border-color 0.16s ease;
+    }
+    .job-item:hover { border-color: rgba(34, 211, 238, 0.55); transform: translate3d(4px, -1px, 6px); }
+    .job-item.active { border-color: var(--cyan); background: linear-gradient(135deg, rgba(34, 211, 238, 0.14), rgba(139, 92, 246, 0.12)); box-shadow: 0 10px 24px rgba(34, 211, 238, 0.2); }
+    .job-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-weight: 700; font-size: 0.87rem; }
+    .job-meta-row { display: flex; flex-wrap: wrap; gap: 8px; font-family: var(--mono); font-size: 0.72rem; color: var(--dim); margin-top: 6px; }
+
+    .badge { font-family: var(--mono); font-size: 0.67rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; text-transform: uppercase; }
+    .badge.COMPLETED, .badge.RESOLVED { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+    .badge.PROCESSING, .badge.OPEN { background: rgba(245, 158, 11, 0.2); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+    .badge.FAILED { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+
+    .meta-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
+    @media (max-width: 780px) { .meta-strip { grid-template-columns: repeat(2, 1fr); } }
+    .meta-box { background: rgba(7, 9, 15, 0.9); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 11px; padding: 10px 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.4) inset; }
+    .meta-box span { display: block; font-family: var(--mono); font-size: 0.69rem; color: var(--dim); }
+    .meta-box strong { font-size: 0.94rem; }
+
+    .timing-row { display: grid; grid-template-columns: 165px 1fr 72px; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 0.8rem; }
+    .timing-track { height: 11px; background: #07090f; border: 1px solid rgba(255,255,255,0.07); border-radius: 999px; overflow: hidden; }
+    .timing-bar { height: 100%; background: linear-gradient(90deg, #22d3ee, #8b5cf6, #ff3b5c); border-radius: 999px; box-shadow: 0 0 14px rgba(34, 211, 238, 0.55); }
+
+    .chart-wrap {
+      background: repeating-linear-gradient(90deg, rgba(255,255,255,0.025) 0 1px, transparent 1px 48px), rgba(6, 8, 14, 0.95);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-left: 3px solid var(--cyan);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5) inset;
+    }
+
+    .chart-legend { display: flex; gap: 14px; flex-wrap: wrap; font-family: var(--mono); font-size: 0.72rem; color: var(--dim); margin-bottom: 8px; }
+    .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; }
+    .spikes-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .spike-chip { background: rgba(245, 158, 11, 0.13); border: 1px solid rgba(245, 158, 11, 0.36); color: #fde68a; padding: 4px 10px; border-radius: 7px; font-family: var(--mono); font-size: 0.72rem; font-weight: 700; }
+
+    .backup-row, .contact-card {
+      background: rgba(8, 10, 17, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 0.81rem;
+    }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.82rem; }
+    th, td { padding: 9px 8px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { color: var(--dim); font-family: var(--mono); font-size: 0.69rem; text-transform: uppercase; }
+    tr.selected-row { background: rgba(16, 185, 129, 0.12); }
+
+    .transcript-seg { display: grid; grid-template-columns: 102px 1fr; gap: 10px; padding: 8px 6px; border-bottom: 1px solid var(--border); font-size: 0.82rem; }
+    .error-box { background: rgba(239, 68, 68, 0.12); border: 1px solid rgba(239, 68, 68, 0.38); color: #fecaca; padding: 12px; border-radius: 11px; white-space: pre-wrap; overflow-x: auto; }
+  </style>
+</head>
+<body>
+  <canvas id="bg3d"></canvas>
+  <div class="studio-floor"></div>
+  <div class="ambient-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+  </div>
+
+  <!-- LOCK SCREEN -->
+  <div id="lockScreen" class="lock-screen">
+    <form class="lock-card" onsubmit="submitKey(event)">
+      <div class="vault-topbar">
+        <span>MASTER SUITE // TELEMETRY_DECK</span>
+        <span style="color:var(--coral);">LOCKED</span>
+      </div>
+      <div class="vault-body">
+        <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
+          <div class="brand-icon" style="width:48px; height:48px;"><img src="/static/clipping-icon-3d.svg" alt="clipping.in 3D icon" /></div>
+          <div>
+            <img class="brand-wordmark" src="/static/clipping-logo-3d.svg" alt="clipping.in" style="height:38px;" />
+            <div class="ops-pill" style="margin:4px 0 0;"><span class="ops-dot"></span>Internal Studio Access · NLE Ops</div>
+          </div>
+        </div>
+        <h1 style="margin:0 0 6px; font-size:1.36rem; font-weight:900;">clipping.in Ops Console</h1>
+        <p style="margin:0 0 12px; color:var(--dim); font-size:0.87rem;">
+          Authorized post-production console for stage render timings, A1 audio energy spikes, system backups, client inquiries, and revenue telemetry.
+        </p>
+        <input id="adminKeyInput" class="key-input" type="password" placeholder="Enter admin access key (default: clipping-admin-2026)" required />
+        <div id="authError" style="color:#fca5a5; font-size:0.82rem; min-height:20px; margin-bottom:8px;"></div>
+        <button type="submit" class="btn btn-primary" style="width:100%; justify-content:center; padding:12px;">
+          Unlock 3D Editing Ops Deck
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- ADMIN CONSOLE -->
+  <div id="consoleApp" style="display:none;">
+    <nav class="navbar">
+      <div class="nav-inner">
+        <div class="brand">
+          <div class="brand-icon"><img src="/static/clipping-icon-3d.svg" alt="clipping.in 3D icon" /></div>
+          <div>
+            <div style="font-weight:900; font-size:1.04rem; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <img class="brand-wordmark" src="/static/clipping-logo-3d.svg" alt="clipping.in" />
+              <span class="mono" style="color:var(--cyan); font-size:0.84rem;">· 3D NLE TELEMETRY</span>
+              <span class="tally-pill">LIVE DECK</span>
+            </div>
+            <div style="font-size:0.73rem; color:var(--dim);">Post-Production Telemetry, System Backups, Self-Training &amp; Client Inquiries</div>
+          </div>
+        </div>
+        <div style="display:flex; align-items:center; gap:9px; flex-wrap:wrap;">
+          <label style="font-size:0.8rem; color:var(--dim); display:flex; align-items:center; gap:6px; cursor:pointer;">
+            <input type="checkbox" id="autoRefreshChk" checked onchange="toggleAutoRefresh()" /> Live sync (3s)
+          </label>
+          <button id="backupNowBtn" class="btn btn-emerald btn-sm" onclick="createBackup()">Create Backup .ZIP</button>
+          <button class="btn btn-ghost btn-sm" onclick="downloadAuthenticated('/api/admin/export/billing.csv', 'clipping_billing_ledger.csv')">Export Ledger CSV</button>
+          <button class="btn btn-ghost btn-sm" onclick="loadOverview()">Refresh Now</button>
+          <a class="btn btn-ghost btn-sm" href="/" target="_blank">Open Studio UI</a>
+          <button class="btn btn-danger btn-sm" onclick="logoutAdmin()">Lock</button>
+        </div>
+      </div>
+    </nav>
+
+    <main class="container">
+      <section class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">Total Sequences</div>
+          <div class="kpi-val" id="kJobs">0</div>
+          <div class="kpi-sub" id="kJobsSub">0 done · 0 failed</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Avg Render Time</div>
+          <div class="kpi-val" id="kAvgTime">0s</div>
+          <div class="kpi-sub">FFmpeg + Librosa + Whisper + CV</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Cuts Extracted</div>
+          <div class="kpi-val" id="kClips">0</div>
+          <div class="kpi-sub" id="kPubSub">0 published</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Unbilled Ledger</div>
+          <div class="kpi-val" id="kPending" style="color:var(--amber);">Rs. 0</div>
+          <div class="kpi-sub" id="kUnbilledSub">0 clips @ Rs. 15</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Total Revenue</div>
+          <div class="kpi-val" id="kRevenue" style="color:var(--emerald);">Rs. 0</div>
+          <div class="kpi-sub" id="kInvSub">Rs. 0 invoiced</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Media Scratch Disk</div>
+          <div class="kpi-val" id="kStorage">0 MB</div>
+          <div class="kpi-sub" id="kStorageSub">uploads + clips + pdf</div>
+        </div>
+      </section>
+
+      <div class="split-grid">
+        <div>
+          <div class="panel">
+            <h2>
+              <span>Sequence Render Queue</span>
+              <span class="mono" style="font-size:0.74rem; color:var(--cyan);" id="jobsCountLabel">0</span>
+            </h2>
+            <div id="jobsList"></div>
+          </div>
+
+          <div class="panel">
+            <h2>
+              <span>System Backups (SQLite + ML)</span>
+              <button class="btn btn-emerald btn-sm" onclick="createBackup()">+ Snapshot</button>
+            </h2>
+            <div id="backupsWrap" style="font-size:0.82rem; color:var(--dim);">No snapshots created yet.</div>
+          </div>
+
+          <div class="panel">
+            <h2>
+              <span>Client Contact Inquiries</span>
+              <span class="mono" style="font-size:0.74rem; color:var(--amber);" id="contactsCountLabel">0 open</span>
+            </h2>
+            <div id="contactsWrap" style="font-size:0.82rem; color:var(--dim);">No messages submitted yet.</div>
+          </div>
+
+          <div class="panel">
+            <h2><span>Invoices Ledger</span></h2>
+            <div id="invoicesAdminWrap" style="font-size:0.82rem; color:var(--dim);"></div>
+          </div>
+
+          <div class="panel">
+            <h2><span>AI Engine Rack (MR.HiSum + Self-Train)</span></h2>
+            <div id="trainedModelWrap" style="font-size:0.82rem; color:var(--dim);">Loading model stats...</div>
+          </div>
+        </div>
+
+        <div id="detailPanel">
+          <div class="panel" style="text-align:center; padding:48px 20px; color:var(--dim);">
+            Select a sequence on the left to inspect timing waterfalls, A1 RMS waveform spikes, Whisper EDL segments, and candidate cuts.
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (function init3DBackground() {
+      const canvas = document.getElementById("bg3d");
+      const ctx = canvas.getContext("2d");
+      let w = 0, h = 0, mx = 0, my = 0;
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      window.addEventListener("pointermove", (e) => {
+        mx = (e.clientX / Math.max(w, 1) - 0.5) * 2;
+        my = (e.clientY / Math.max(h, 1) - 0.5) * 2;
+      });
+
+      const colors = [
+        { border: "rgba(34, 211, 238, 0.45)", fill: "rgba(34, 211, 238, 0.09)", bar: "#22d3ee" },
+        { border: "rgba(168, 85, 247, 0.45)", fill: "rgba(168, 85, 247, 0.09)", bar: "#a855f7" },
+        { border: "rgba(255, 59, 92, 0.42)", fill: "rgba(255, 59, 92, 0.08)", bar: "#ff3b5c" },
+        { border: "rgba(245, 158, 11, 0.4)", fill: "rgba(245, 158, 11, 0.08)", bar: "#f59e0b" }
+      ];
+
+      const items = Array.from({ length: 32 }, (_, idx) => ({
+        x: (Math.random() - 0.5) * 1800,
+        y: (Math.random() - 0.5) * 1100,
+        z: Math.random() * 900 + 140,
+        vz: Math.random() * 0.5 + 0.2,
+        bw: 70 + Math.random() * 88,
+        bh: 22 + Math.random() * 14,
+        kind: idx % 3 === 0 ? "reticle" : "clip",
+        color: colors[idx % colors.length],
+        seed: Math.random() * 10
+      }));
+
+      function frame(ts) {
+        ctx.clearRect(0, 0, w, h);
+        const fov = 540;
+        items.sort((a, b) => b.z - a.z);
+
+        for (const it of items) {
+          it.z -= it.vz;
+          if (it.z < 90) {
+            it.z = 1040;
+            it.x = (Math.random() - 0.5) * 1800;
+            it.y = (Math.random() - 0.5) * 1100;
+          }
+          const s = fov / it.z;
+          const sx = w / 2 + (it.x - mx * 95) * s;
+          const sy = h / 2 + (it.y - my * 70) * s;
+          if (sx < -220 || sx > w + 220 || sy < -150 || sy > h + 150) continue;
+
+          const alphaFade = Math.min(1, Math.max(0.08, (1040 - it.z) / 860));
+          ctx.save();
+          ctx.globalAlpha = alphaFade * 0.68;
+
+          if (it.kind === "reticle") {
+            const rw = 42 * s, rh = 72 * s;
+            const x0 = sx - rw / 2, y0 = sy - rh / 2;
+            const b = 8 * s;
+            ctx.strokeStyle = it.color.border;
+            ctx.lineWidth = Math.max(1, 1.3 * s);
+            ctx.beginPath();
+            ctx.moveTo(x0, y0 + b); ctx.lineTo(x0, y0); ctx.lineTo(x0 + b, y0);
+            ctx.moveTo(x0 + rw - b, y0); ctx.lineTo(x0 + rw, y0); ctx.lineTo(x0 + rw, y0 + b);
+            ctx.moveTo(x0, y0 + rh - b); ctx.lineTo(x0, y0 + rh); ctx.lineTo(x0 + b, y0 + rh);
+            ctx.moveTo(x0 + rw - b, y0 + rh); ctx.lineTo(x0 + rw, y0 + rh); ctx.lineTo(x0 + rw, y0 + rh - b);
+            ctx.stroke();
+          } else {
+            const cw = it.bw * s, ch = it.bh * s;
+            const rx = sx - cw / 2, ry = sy - ch / 2;
+            ctx.fillStyle = it.color.fill;
+            ctx.strokeStyle = it.color.border;
+            ctx.lineWidth = Math.max(0.8, 1.05 * s);
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(rx, ry, cw, ch, 5 * s) : ctx.rect(rx, ry, cw, ch);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = it.color.bar;
+            const bars = 8;
+            for (let k = 0; k < bars; k++) {
+              const bx = rx + (cw * 0.1) + k * ((cw * 0.8) / bars);
+              const amp = 0.25 + 0.65 * Math.abs(Math.sin(it.seed + k * 0.8 + ts * 0.001));
+              const bh = ch * 0.56 * amp;
+              ctx.fillRect(bx, sy - bh / 2, Math.max(1.2, cw * 0.045), bh);
+            }
+          }
+          ctx.restore();
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+
+    let adminKey = sessionStorage.getItem("clipping_admin_key") || "";
+    let selectedJobId = null;
+    let pollTimer = null;
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function adminFetch(url, options = {}) {
+      const headers = { ...(options.headers || {}), "X-Admin-Key": adminKey };
+      const res = await fetch(url, { ...options, headers });
+      if (res.status === 401) {
+        logoutAdmin();
+        throw new Error("Unauthorized");
+      }
+      return res;
+    }
+
+    async function downloadAuthenticated(url, suggestedFilename) {
+      const res = await adminFetch(url);
+      if (!res.ok) return;
+      const blob = await res.blob();
+      const objUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = objUrl;
+      a.download = suggestedFilename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(objUrl), 2500);
+    }
+
+    async function submitKey(e) {
+      e.preventDefault();
+      const input = document.getElementById("adminKeyInput").value.trim();
+      const errEl = document.getElementById("authError");
+      errEl.textContent = "";
+      try {
+        const res = await fetch("/api/admin/auth", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ key: input })
+        });
+        if (!res.ok) {
+          errEl.textContent = "Invalid admin key.";
+          return;
+        }
+        adminKey = input;
+        sessionStorage.setItem("clipping_admin_key", adminKey);
+        showConsole();
+      } catch (err) {
+        errEl.textContent = "Connection error.";
+      }
+    }
+
+    function logoutAdmin() {
+      adminKey = "";
+      sessionStorage.removeItem("clipping_admin_key");
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      document.getElementById("consoleApp").style.display = "none";
+      document.getElementById("lockScreen").style.display = "grid";
+    }
+
+    function showConsole() {
+      document.getElementById("lockScreen").style.display = "none";
+      document.getElementById("consoleApp").style.display = "block";
+      loadOverview();
+      toggleAutoRefresh();
+    }
+
+    function toggleAutoRefresh() {
+      const enabled = document.getElementById("autoRefreshChk").checked;
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      if (enabled && adminKey) {
+        pollTimer = setInterval(loadOverview, 3000);
+      }
+    }
+
+    async function loadOverview() {
+      try {
+        const res = await adminFetch("/api/admin/overview");
+        const data = await res.json();
+        renderKPIs(data.kpis, data.billing);
+        renderJobsList(data.jobs);
+        renderBackups(data.backups || []);
+        renderContacts(data.contacts || []);
+        renderInvoices(data.invoices);
+        renderTrainedModel(data.trained_model, data.model_version, data.self_training_history || [], data.regressor_report);
+        if (selectedJobId) {
+          await loadJobDetail(selectedJobId);
+        } else if (data.jobs.length) {
+          await loadJobDetail(data.jobs[0].id);
+        }
+      } catch (err) {
+        // handled by adminFetch
+      }
+    }
+
+    async function createBackup() {
+      const btn = document.getElementById("backupNowBtn");
+      if (btn) btn.disabled = true;
+      try {
+        const res = await adminFetch("/api/admin/backups/create", { method: "POST" });
+        if (res.ok) {
+          const snap = await res.json();
+          await loadOverview();
+          await downloadAuthenticated(snap.download_url, snap.filename);
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function renderBackups(backups) {
+      const wrap = document.getElementById("backupsWrap");
+      if (!backups.length) {
+        wrap.innerHTML = `<div style="color:var(--dim);">No backup snapshots yet. Click <strong>Create Backup .ZIP</strong> to save DB + ML state.</div>`;
+        return;
+      }
+      wrap.innerHTML = backups.slice(0, 6).map(b => `
+        <div class="backup-row" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+          <div>
+            <div class="mono" style="color:var(--text); font-weight:700; font-size:0.75rem;">${escapeHtml(b.filename)}</div>
+            <div class="mono" style="color:var(--muted); font-size:0.7rem;">${b.size_kb} KB · ${escapeHtml((b.created_at || "").slice(0, 19).replace("T", " "))}</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick='downloadAuthenticated(${JSON.stringify("/api/admin/backups/" + b.filename)}, ${JSON.stringify(b.filename)})'>Download .ZIP</button>
+        </div>
+      `).join("");
+    }
+
+    async function toggleContactStatus(msgId, nextStatus) {
+      const res = await adminFetch(`/api/admin/contacts/${msgId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ status: nextStatus })
+      });
+      if (res.ok) {
+        await loadOverview();
+      }
+    }
+
+    function renderContacts(contacts) {
+      const openCount = contacts.filter(c => c.status === "OPEN").length;
+      document.getElementById("contactsCountLabel").textContent = `${openCount} open / ${contacts.length}`;
+      const wrap = document.getElementById("contactsWrap");
+      if (!contacts.length) {
+        wrap.innerHTML = `<div style="color:var(--dim);">No contact inquiries yet. Submit one in the Client UI &rarr; Contact &amp; Social tab.</div>`;
+        return;
+      }
+      wrap.innerHTML = contacts.slice(0, 8).map(c => `
+        <div class="contact-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:4px;">
+            <strong style="color:var(--text);">${escapeHtml(c.name)}</strong>
+            <span class="badge ${escapeHtml(c.status)}">${escapeHtml(c.status)}</span>
+          </div>
+          <div class="mono" style="font-size:0.71rem; color:var(--cyan); margin-bottom:4px;">${escapeHtml(c.email)} · ${escapeHtml(c.subject)}</div>
+          <div style="color:var(--dim); font-size:0.79rem; margin-bottom:6px;">${escapeHtml(c.message)}</div>
+          <button class="btn btn-ghost btn-sm" onclick="toggleContactStatus(${c.id}, '${c.status === "OPEN" ? "RESOLVED" : "OPEN"}')">
+            ${c.status === "OPEN" ? "Mark Resolved" : "Reopen"}
+          </button>
+        </div>
+      `).join("");
+    }
+
+    function renderKPIs(k, b) {
+      document.getElementById("kJobs").textContent = k.total_jobs;
+      document.getElementById("kJobsSub").textContent = `${k.completed_jobs} done · ${k.processing_jobs} active · ${k.failed_jobs} failed`;
+      document.getElementById("kAvgTime").textContent = `${k.avg_processing_sec}s`;
+      document.getElementById("kClips").textContent = b.total_clips;
+      document.getElementById("kPubSub").textContent = `${b.published_count} published`;
+      document.getElementById("kPending").textContent = `Rs. ${b.pending_amount.toFixed(0)}`;
+      document.getElementById("kUnbilledSub").textContent = `${b.unbilled_count} unbilled cuts`;
+      document.getElementById("kRevenue").textContent = `Rs. ${k.total_revenue_inr.toFixed(0)}`;
+      document.getElementById("kInvSub").textContent = `Rs. ${b.total_invoiced_amount.toFixed(0)} invoiced`;
+      document.getElementById("kStorage").textContent = `${k.storage.total_mb} MB`;
+      document.getElementById("kStorageSub").textContent = `up ${k.storage.uploads_mb} · clips ${k.storage.clips_mb}`;
+    }
+
+    function renderJobsList(jobs) {
+      document.getElementById("jobsCountLabel").textContent = `${jobs.length} total`;
+      const el = document.getElementById("jobsList");
+      if (!jobs.length) {
+        el.innerHTML = `<div style="color:var(--dim); font-size:0.85rem;">No client uploads yet.</div>`;
+        return;
+      }
+      el.innerHTML = jobs.map(j => {
+        const meta = j.video_meta || {};
+        const t = j.timings_sec || {};
+        return `
+          <div class="job-item ${j.id === selectedJobId ? "active" : ""}" onclick="loadJobDetail(${j.id})">
+            <div class="job-top">
+              <span><span class="mono" style="color:var(--cyan);">#${j.id}</span> · ${escapeHtml(j.filename)}</span>
+              <span class="badge ${escapeHtml(j.status)}">${escapeHtml(j.status)}</span>
+            </div>
+            <div class="job-meta-row">
+              <span>${meta.width || "?"}x${meta.height || "?"}</span>
+              <span>${meta.duration_sec ? meta.duration_sec + "s" : "n/a"}</span>
+              <span>${t.total ? "Render " + t.total + "s" : (j.progress_pct + "%")}</span>
+              <span>Spikes: ${j.spike_count || 0}</span>
+              <span>Pub: ${j.published_clip_count}/${j.clips.length}</span>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderInvoices(invoices) {
+      const wrap = document.getElementById("invoicesAdminWrap");
+      if (!invoices.length) {
+        wrap.innerHTML = "No invoices generated yet.";
+        return;
+      }
+      wrap.innerHTML = `
+        <table>
+          <thead><tr><th>Invoice</th><th>Cuts</th><th>Total</th><th>PDF</th></tr></thead>
+          <tbody>
+            ${invoices.map(i => `
+              <tr>
+                <td class="mono">${escapeHtml(i.invoice_number)}</td>
+                <td>${i.published_clip_count}</td>
+                <td>Rs. ${i.total_amount.toFixed(0)}</td>
+                <td><a href="${escapeHtml(i.pdf_url)}" target="_blank" style="color:var(--cyan);">Open</a></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function triggerRetrain() {
+      const res = await adminFetch("/api/admin/retrain", { method: "POST" });
+      if (res.ok) {
+        await loadOverview();
+      }
+    }
+
+    function renderTrainedModel(tm, modelVersion, history, reg) {
+      const wrap = document.getElementById("trainedModelWrap");
+      if (!tm) {
+        wrap.innerHTML = "No trained checkpoint found.";
+        return;
+      }
+      const m = tm.metrics || {};
+      const rm = reg?.val_metrics || {};
+      const vids = tm.videos || [];
+      const ver = modelVersion || tm.model_version || 1;
+      const selfVids = tm.self_trained_videos || 0;
+      const fbClips = tm.published_feedback_clips || 0;
+      wrap.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
+          <div>
+            <strong style="color:var(--text);">${escapeHtml(tm.model_name)}</strong>
+            <span class="badge COMPLETED" style="margin-left:6px;">v${ver}</span>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="triggerRetrain()">Retrain Engine</button>
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px;">
+          <div class="meta-box"><span>MR.HiSum Base</span><strong>${tm.total_videos_trained} videos</strong></div>
+          <div class="meta-box"><span>Self-Trained Uploads</span><strong>${selfVids} videos · ${fbClips} pub</strong></div>
+          <div class="meta-box"><span>Val MAP@50</span><strong>${m.val_map50 ?? "-"}</strong></div>
+          <div class="meta-box"><span>Neural Val MSE</span><strong>${m.best_val_mse ?? "-"}</strong></div>
+        </div>
+        ${reg ? `
+          <div style="background:rgba(7,9,15,0.92); border:1px solid rgba(34,211,238,0.25); border-radius:11px; padding:10px; margin-bottom:10px;">
+            <div class="mono" style="font-size:0.72rem; color:var(--cyan); font-weight:700; margin-bottom:6px;">
+              scikit-learn Regressor: ${escapeHtml(reg.selected_model)} (.pkl)
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(4,1fr); gap:6px; font-size:0.75rem;">
+              <div><span style="color:var(--muted);">MSE</span><br/><strong>${rm.mse ?? "-"}</strong></div>
+              <div><span style="color:var(--muted);">RMSE</span><br/><strong>${rm.rmse ?? "-"}</strong></div>
+              <div><span style="color:var(--muted);">MAE</span><br/><strong>${rm.mae ?? "-"}</strong></div>
+              <div><span style="color:var(--muted);">R2</span><br/><strong>${rm.r2_score ?? "-"}</strong></div>
+            </div>
+          </div>
+        ` : ""}
+        ${history.length ? `
+          <div style="margin-bottom:10px;">
+            <div class="mono" style="font-size:0.7rem; color:var(--dim); margin-bottom:4px;">SELF-TRAINING ROUNDS</div>
+            <div class="mono" style="max-height:110px; overflow:auto; font-size:0.72rem; line-height:1.5;">
+              ${history.slice(0, 6).map(h => `v${h.model_version} · ${escapeHtml(h.trigger)} · ${h.accepted ? "ACCEPTED" : "GATED"} · mse ${h.new_val_mse}`).join("<br/>")}
+            </div>
+          </div>
+        ` : ""}
+        <details>
+          <summary style="cursor:pointer; color:var(--cyan);">View ${vids.length} MR.HiSum training sources</summary>
+          <div class="mono" style="max-height:140px; overflow:auto; margin-top:8px; line-height:1.6;">
+            ${vids.map(v => `${escapeHtml(v.video_id)} (${escapeHtml(v.youtube_id)}) · ${v.frames}s`).join("<br/>")}
+          </div>
+        </details>
+      `;
+    }
+
+    async function loadJobDetail(jobId) {
+      selectedJobId = jobId;
+      document.querySelectorAll(".job-item").forEach(el => {
+        el.classList.toggle("active", el.getAttribute("onclick") === `loadJobDetail(${jobId})`);
+      });
+      const res = await adminFetch(`/api/admin/jobs/${jobId}`);
+      if (!res.ok) return;
+      const job = await res.json();
+      renderJobDetail(job);
+    }
+
+    async function deleteAdminJob(jobId, hasPublished) {
+      const url = hasPublished ? `/api/admin/jobs/${jobId}?force=true` : `/api/admin/jobs/${jobId}`;
+      const res = await adminFetch(url, { method: "DELETE" });
+      if (res.ok) {
+        selectedJobId = null;
+        await loadOverview();
+      }
+    }
+
+    function buildEnergyChartSvg(timeline, spikes, clips, durationSec) {
+      if (!timeline || !timeline.length) {
+        return `<div style="color:var(--dim); font-size:0.84rem;">No RMS energy timeline captured for this sequence (legacy upload or failed before audio analysis).</div>`;
+      }
+      const w = 780, h = 185, padL = 36, padR = 14, padT = 14, padB = 26;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+      const maxSec = Math.max(durationSec || 1, timeline[timeline.length - 1].sec || 1, 1);
+
+      const xOf = (sec) => padL + (sec / maxSec) * plotW;
+      const yOf = (val) => padT + (1 - Math.max(0, Math.min(1, val))) * plotH;
+
+      const bands = (clips || []).map((c, idx) => {
+        const x1 = xOf(c.start_sec);
+        const x2 = xOf(c.end_sec);
+        return `
+          <rect x="${x1.toFixed(1)}" y="${padT}" width="${Math.max(2, x2 - x1).toFixed(1)}" height="${plotH}" fill="rgba(168,85,247,0.22)" stroke="rgba(168,85,247,0.7)" stroke-width="1" />
+          <text x="${(x1 + 4).toFixed(1)}" y="${padT + 12}" fill="#e9d5ff" font-size="9" font-family="monospace">V1 CUT ${idx + 1}</text>
+        `;
+      }).join("");
+
+      const pts = timeline.map(p => `${xOf(p.sec).toFixed(1)},${yOf(p.energy).toFixed(1)}`).join(" ");
+      const areaPts = `${xOf(timeline[0].sec).toFixed(1)},${(padT + plotH).toFixed(1)} ${pts} ${xOf(timeline[timeline.length - 1].sec).toFixed(1)},${(padT + plotH).toFixed(1)}`;
+
+      const spikeDots = (spikes || []).map(sp => {
+        const cx = xOf(sp.sec).toFixed(1);
+        const cy = yOf(sp.energy).toFixed(1);
+        return `<g>
+          <polygon points="${cx},${Number(cy) - 5} ${Number(cx) + 5},${cy} ${cx},${Number(cy) + 5} ${Number(cx) - 5},${cy}" fill="#f59e0b" stroke="#050608" stroke-width="1.3"></polygon>
+          <title>${sp.sec}s · Energy ${sp.energy}</title>
+        </g>`;
+      }).join("");
+
+      return `
+        <svg viewBox="0 0 ${w} ${h}" style="width:100%; height:auto; display:block;">
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.16)" />
+          <line x1="${padL}" y1="${padT + plotH}" x2="${w - padR}" y2="${padT + plotH}" stroke="rgba(255,255,255,0.16)" />
+          <line x1="${padL}" y1="${yOf(0.65).toFixed(1)}" x2="${w - padR}" y2="${yOf(0.65).toFixed(1)}" stroke="rgba(245,158,11,0.45)" stroke-dasharray="4 4" />
+          <text x="4" y="${padT + 8}" fill="#64748b" font-size="10">1.0</text>
+          <text x="4" y="${yOf(0.65) + 3}" fill="#f59e0b" font-size="9">0.65</text>
+          <text x="4" y="${padT + plotH}" fill="#64748b" font-size="10">0.0</text>
+          <text x="${padL}" y="${h - 6}" fill="#64748b" font-size="10">00:00</text>
+          <text x="${w - padR - 34}" y="${h - 6}" fill="#64748b" font-size="10">${Math.round(maxSec)}s</text>
+          ${bands}
+          <polygon points="${areaPts}" fill="rgba(34,211,238,0.18)" />
+          <polyline fill="none" stroke="#22d3ee" stroke-width="2.2" points="${pts}" />
+          ${spikeDots}
+        </svg>
+      `;
+    }
+
+    function renderJobDetail(job) {
+      const tel = job.telemetry || {};
+      const meta = tel.video_meta || {};
+      const timings = tel.timings_sec || {};
+      const spikes = tel.energy_spikes || [];
+      const candidates = tel.candidates || [];
+      const segments = tel.whisper_segments || [];
+      const faceStats = tel.face_tracking || [];
+      const totalT = Math.max(timings.total || 1, 0.01);
+
+      const timingItems = [
+        ["FFmpeg Audio Extract", timings.audio_extract || 0],
+        ["Librosa RMS Energy", timings.librosa_rms || 0],
+        ["Whisper AI Transcribe", timings.whisper_transcribe || 0],
+        ["Multimodal Scoring", timings.scoring_fusion || 0],
+        ["OpenCV Face Reframe", timings.opencv_reframe || 0],
+        ["FFmpeg Audio Mux", timings.ffmpeg_mux || 0],
+      ];
+
+      const hasPublished = job.clips.some(c => c.is_published);
+
+      document.getElementById("detailPanel").innerHTML = `
+        <div class="panel">
+          <h2>
+            <span><span class="mono" style="color:var(--cyan);">SEQ #${job.id}</span> · ${escapeHtml(job.filename)} <span class="badge ${escapeHtml(job.status)}">${escapeHtml(job.status)}</span></span>
+            <div style="display:flex; gap:8px; flex-wrap:wrap;">
+              <button class="btn btn-ghost btn-sm" onclick="downloadAuthenticated('/api/admin/jobs/${job.id}/export', 'job_${job.id}_telemetry.json')">Export JSON</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteAdminJob(${job.id}, ${hasPublished})">
+                ${hasPublished ? "Force Delete" : "Delete Job"}
+              </button>
+            </div>
+          </h2>
+
+          ${tel.error ? `<div class="error-box" style="margin-bottom:14px;"><strong>Error:</strong> ${escapeHtml(tel.error)}\n\n${escapeHtml(tel.traceback || "")}</div>` : ""}
+
+          <div class="meta-strip">
+            <div class="meta-box"><span>Resolution</span><strong>${meta.width || "?"} × ${meta.height || "?"}</strong></div>
+            <div class="meta-box"><span>Duration</span><strong>${meta.duration_sec || 0}s</strong></div>
+            <div class="meta-box"><span>Frame Rate</span><strong>${meta.fps || 0} fps</strong></div>
+            <div class="meta-box"><span>File Size</span><strong>${meta.file_size_mb || 0} MB</strong></div>
+            <div class="meta-box"><span>Total Render Time</span><strong style="color:var(--cyan);">${timings.total || 0}s</strong></div>
+          </div>
+
+          <h3 class="mono" style="margin:0 0 10px; font-size:0.78rem; color:var(--dim); text-transform:uppercase;">NLE Render Stage Timing Breakdown</h3>
+          ${Object.keys(timings).length ? timingItems.map(([label, val]) => `
+            <div class="timing-row">
+              <span>${label}</span>
+              <div class="timing-track"><div class="timing-bar" style="width:${Math.min(100, Math.round((val / totalT) * 100))}%"></div></div>
+              <span class="mono" style="text-align:right;">${val}s</span>
+            </div>
+          `).join("") : `<div style="color:var(--dim); font-size:0.84rem;">Timing telemetry not recorded for this legacy sequence.</div>`}
+        </div>
+
+        <div class="panel">
+          <h2><span>Track A1 · Audio Energy Waveform &amp; Keyframe Spikes</span></h2>
+          <div class="chart-wrap">
+            <div class="chart-legend">
+              <span><span class="dot" style="background:#22d3ee;"></span>RMS Energy (0–1)</span>
+              <span><span class="dot" style="background:#f59e0b;"></span>Spike Keyframe (&ge; 0.65)</span>
+              <span><span class="dot" style="background:rgba(168,85,247,0.85);"></span>V1 Selected Cut Windows</span>
+            </div>
+            ${buildEnergyChartSvg(tel.rms_timeline, spikes, job.clips, meta.duration_sec)}
+          </div>
+          <div class="spikes-list">
+            ${spikes.length ? spikes.map(s => `<span class="spike-chip">&#9670; ${s.sec}s · Energy ${s.energy}</span>`).join("") : `<span style="color:var(--dim); font-size:0.82rem;">No spike keyframes available.</span>`}
+          </div>
+        </div>
+
+        <div class="panel">
+          <h2><span>EDL Candidate Windows &amp; OpenCV 9:16 Face Tracking</span></h2>
+          ${faceStats.length ? `
+            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+              ${faceStats.map(fs => `
+                <div class="meta-box" style="flex:1; min-width:190px;">
+                  <span>${escapeHtml(fs.clip)}</span>
+                  <strong>Face Hit Rate: ${fs.hit_rate_pct}% (${fs.faces_found}/${fs.detections_run})</strong>
+                  <span>${fs.frames_processed} frames · CV ${fs.opencv_sec}s · Mux ${fs.ffmpeg_mux_sec}s</span>
+                </div>
+              `).join("")}
+            </div>
+          ` : ""}
+
+          ${candidates.length ? `
+            <table>
+              <thead>
+                <tr><th>Window</th><th>Neural</th><th>Reg</th><th>Audio</th><th>Hook</th><th>Final</th><th>Hooks</th><th>Cut Status</th></tr>
+              </thead>
+              <tbody>
+                ${candidates.map(c => `
+                  <tr class="${c.selected ? "selected-row" : ""}">
+                    <td class="mono">${c.start}s–${c.end}s</td>
+                    <td class="mono">${c.neural_score ?? "-"}</td>
+                    <td class="mono">${c.regressor_score ?? "-"}</td>
+                    <td class="mono">${c.audio_score}</td>
+                    <td class="mono">${c.text_score}</td>
+                    <td class="mono"><strong>${c.score}</strong></td>
+                    <td>${(c.matched_keywords || []).map(k => `#${escapeHtml(k)}`).join(" ") || "-"}</td>
+                    <td>${c.selected ? `<span class="badge COMPLETED">SELECTED</span>` : `<span style="color:var(--muted);">skipped</span>`}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          ` : `<div style="color:var(--dim); font-size:0.84rem;">No candidate EDL recorded for this sequence.</div>`}
+        </div>
+
+        <div class="panel">
+          <h2><span>Subtitle Track T1 · Full Whisper Segments (${segments.length})</span></h2>
+          ${segments.length ? segments.map(seg => `
+            <div class="transcript-seg">
+              <span class="mono" style="color:var(--amber);">${seg.start}s–${seg.end}s</span>
+              <span>${escapeHtml(seg.text)}</span>
+            </div>
+          `).join("") : `<div style="color:var(--dim); font-size:0.84rem;">No Whisper segments captured.</div>`}
+        </div>
+      `;
+    }
+
+    if (adminKey) {
+      adminFetch("/api/admin/overview").then(() => showConsole()).catch(() => {});
+    }
+  </script>
+</body>
+</html>

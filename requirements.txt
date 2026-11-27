@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+python-multipart
+sqlalchemy
+openai-whisper
+librosa
+soundfile
+numpy
+opencv-python-headless<5
+reportlab
+h5py
+yt-dlp
+scikit-learn
+joblib

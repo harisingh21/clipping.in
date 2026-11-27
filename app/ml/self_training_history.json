@@ -1,0 +1,98 @@
+[
+  {
+    "timestamp": "2026-11-27T16:02:13.464927+00:00",
+    "trigger": "video_upload",
+    "job_id": 4,
+    "accepted": true,
+    "model_version": 8,
+    "user_videos_in_buffer": 1,
+    "published_feedback_clips": 0,
+    "baseline_val_mse": 0.07118,
+    "new_val_mse": 0.07128,
+    "val_map50": 0.5676
+  },
+  {
+    "timestamp": "2026-11-27T15:50:42.986314+00:00",
+    "trigger": "video_upload",
+    "job_id": 4,
+    "accepted": true,
+    "model_version": 7,
+    "user_videos_in_buffer": 1,
+    "published_feedback_clips": 0,
+    "baseline_val_mse": 0.07118,
+    "new_val_mse": 0.07118,
+    "val_map50": 0.5676
+  },
+  {
+    "timestamp": "2026-11-27T12:42:25.687956+00:00",
+    "trigger": "video_upload",
+    "job_id": 4,
+    "accepted": true,
+    "model_version": 6,
+    "user_videos_in_buffer": 1,
+    "published_feedback_clips": 0,
+    "baseline_val_mse": 0.07116,
+    "new_val_mse": 0.07118,
+    "val_map50": 0.5681
+  },
+  {
+    "timestamp": "2026-11-27T12:26:43.111832+00:00",
+    "trigger": "video_upload",
+    "job_id": 4,
+    "accepted": true,
+    "model_version": 5,
+    "user_videos_in_buffer": 1,
+    "published_feedback_clips": 0,
+    "baseline_val_mse": 0.07114,
+    "new_val_mse": 0.07116,
+    "val_map50": 0.5686
+  },
+  {
+    "timestamp": "2026-11-27T12:13:19.509917+00:00",
+    "trigger": "video_upload",
+    "job_id": 4,
+    "accepted": true,
+    "model_version": 4,
+    "user_videos_in_buffer": 1,
+    "published_feedback_clips": 0,
+    "baseline_val_mse": 0.07116,
+    "new_val_mse": 0.07114,
+    "val_map50": 0.5693
+  },
+  {
+    "timestamp": "2026-11-27T11:09:16.429207+00:00",
+    "trigger": "video_upload",
+    "job_id": 4,
+    "accepted": true,
+    "model_version": 3,
+    "user_videos_in_buffer": 1,
+    "published_feedback_clips": 0,
+    "baseline_val_mse": 0.07135,
+    "new_val_mse": 0.07116,
+    "val_map50": 0.5686
+  },
+  {
+    "timestamp": "2026-11-27T10:54:19.981371+00:00",
+    "trigger": "video_upload",
+    "job_id": 4,
+    "accepted": true,
+    "model_version": 2,
+    "user_videos_in_buffer": 1,
+    "published_feedback_clips": 0,
+    "baseline_val_mse": 0.07135,
+    "new_val_mse": 0.07135,
+    "val_map50": 0.5701
+  },
+  {
+    "timestamp": "2026-11-27T10:48:53.567220+00:00",
+    "trigger": "video_upload",
+    "job_id": 4,
+    "accepted": false,
+    "model_version": 1,
+    "user_videos_in_buffer": 1,
+    "published_feedback_clips": 0,
+    "baseline_val_mse": 0.07942,
+    "new_val_mse": 0.08812,
+    "val_map50": 0.6115
+  }
+]

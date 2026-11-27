@@ -1,0 +1,221 @@
+{
+  "model_name": "MRHiSumHighlightNet",
+  "dataset": "MRHiSum/MR.HiSum (YouTube-8M + Most Replayed gtscore)",
+  "total_videos_trained": 32,
+  "train_video_count": 26,
+  "val_video_count": 6,
+  "total_frames_1s": 3857,
+  "feature_names": [
+    "rms_norm",
+    "rms_delta",
+    "rms_local_contrast",
+    "onset_norm",
+    "centroid_norm",
+    "zcr_norm",
+    "motion_norm",
+    "face_presence",
+    "speech_density",
+    "hook_density"
+  ],
+  "metrics": {
+    "best_val_mse": 0.07128,
+    "val_mae": 0.2128,
+    "val_pearson_r": 0.088,
+    "val_map50": 0.5676,
+    "val_map15": 0.2414
+  },
+  "training_time_sec": 11.3,
+  "epoch_history": [
+    {
+      "epoch": 1,
+      "train_mse": 0.1147,
+      "val_mse": 0.08799
+    },
+    {
+      "epoch": 20,
+      "train_mse": 0.07652,
+      "val_mse": 0.07295
+    },
+    {
+      "epoch": 40,
+      "train_mse": 0.07125,
+      "val_mse": 0.07159
+    },
+    {
+      "epoch": 60,
+      "train_mse": 0.07092,
+      "val_mse": 0.07147
+    },
+    {
+      "epoch": 80,
+      "train_mse": 0.07071,
+      "val_mse": 0.07145
+    }
+  ],
+  "videos": [
+    {
+      "video_id": "video_4522",
+      "youtube_id": "ir8eH-QXMWM",
+      "frames": 106
+    },
+    {
+      "video_id": "video_15642",
+      "youtube_id": "UygPcBCFRrA",
+      "frames": 121
+    },
+    {
+      "video_id": "video_21988",
+      "youtube_id": "y9OGa9vB42Q",
+      "frames": 121
+    },
+    {
+      "video_id": "video_22725",
+      "youtube_id": "JRTG5gvohJs",
+      "frames": 121
+    },
+    {
+      "video_id": "video_19379",
+      "youtube_id": "MKhtW1Td9jw",
+      "frames": 121
+    },
+    {
+      "video_id": "video_18777",
+      "youtube_id": "tz3Hjc7iJLI",
+      "frames": 121
+    },
+    {
+      "video_id": "video_1864",
+      "youtube_id": "N_blu97Dotg",
+      "frames": 121
+    },
+    {
+      "video_id": "video_28285",
+      "youtube_id": "o17U95kIlJs",
+      "frames": 121
+    },
+    {
+      "video_id": "video_15593",
+      "youtube_id": "xZO4gubuP5Y",
+      "frames": 121
+    },
+    {
+      "video_id": "video_27963",
+      "youtube_id": "JufPKsXr5n4",
+      "frames": 121
+    },
+    {
+      "video_id": "video_19058",
+      "youtube_id": "yT1lRqqYsho",
+      "frames": 121
+    },
+    {
+      "video_id": "video_10506",
+      "youtube_id": "YxxpLYf16fc",
+      "frames": 121
+    },
+    {
+      "video_id": "video_8013",
+      "youtube_id": "r884fiuALlM",
+      "frames": 121
+    },
+    {
+      "video_id": "video_24188",
+      "youtube_id": "OJF0So6E16s",
+      "frames": 121
+    },
+    {
+      "video_id": "video_27480",
+      "youtube_id": "-NZQYANN9NA",
+      "frames": 121
+    },
+    {
+      "video_id": "video_4783",
+      "youtube_id": "LIRNGsW7mHs",
+      "frames": 121
+    },
+    {
+      "video_id": "video_20678",
+      "youtube_id": "hP3pi_unmf0",
+      "frames": 121
+    },
+    {
+      "video_id": "video_28062",
+      "youtube_id": "QD3hbVG1yxM",
+      "frames": 121
+    },
+    {
+      "video_id": "video_3930",
+      "youtube_id": "Z8pQKjEp-6w",
+      "frames": 121
+    },
+    {
+      "video_id": "video_31555",
+      "youtube_id": "ZvljLo9JgeU",
+      "frames": 121
+    },
+    {
+      "video_id": "video_17565",
+      "youtube_id": "kE9ZZCJdIXU",
+      "frames": 121
+    },
+    {
+      "video_id": "video_29036",
+      "youtube_id": "h7qZV9qTWw0",
+      "frames": 121
+    },
+    {
+      "video_id": "video_6558",
+      "youtube_id": "98jJZXC4Adw",
+      "frames": 121
+    },
+    {
+      "video_id": "video_8035",
+      "youtube_id": "clTG6sYtJig",
+      "frames": 121
+    },
+    {
+      "video_id": "video_23026",
+      "youtube_id": "X7ouHuOXNa0",
+      "frames": 121
+    },
+    {
+      "video_id": "video_6169",
+      "youtube_id": "gRY-keMalNs",
+      "frames": 121
+    },
+    {
+      "video_id": "video_5928",
+      "youtube_id": "2LTfsorQ81M",
+      "frames": 121
+    },
+    {
+      "video_id": "video_15008",
+      "youtube_id": "EkRzcgl3Os4",
+      "frames": 121
+    },
+    {
+      "video_id": "video_21682",
+      "youtube_id": "FQFnUdLZJUA",
+      "frames": 121
+    },
+    {
+      "video_id": "video_20965",
+      "youtube_id": "MgKxm8zOVRM",
+      "frames": 121
+    },
+    {
+      "video_id": "video_29264",
+      "youtube_id": "Qi15k_59c-4",
+      "frames": 121
+    },
+    {
+      "video_id": "video_3048",
+      "youtube_id": "FCwsyHusd3o",
+      "frames": 121
+    }
+  ],
+  "model_version": 8,
+  "self_trained_videos": 1,
+  "published_feedback_clips": 0,
+  "last_self_trained_at": "2026-11-27T16:02:13.278319+00:00"
+}

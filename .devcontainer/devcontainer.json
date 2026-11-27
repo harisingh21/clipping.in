@@ -1,0 +1,16 @@
+{
+  "name": "clipping.in 3D AI Video Studio",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "features": {
+    "ghcr.io/devcontainers-extra/features/ffmpeg-apt-get:1": {}
+  },
+  "forwardPorts": [8000],
+  "portsAttributes": {
+    "8000": {
+      "label": "clipping.in Studio UI",
+      "onAutoForward": "openPreview"
+    }
+  },
+  "postCreateCommand": "pip install --upgrade pip && pip install -r requirements.txt",
+  "postAttachCommand": "uvicorn main:app --host 0.0.0.0 --port 8000"
+}

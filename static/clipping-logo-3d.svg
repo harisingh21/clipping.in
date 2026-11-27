@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 215 68" fill="none">
+  <defs>
+    <linearGradient id="wordChrome" x1="0" y1="18" x2="0" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="68%" stop-color="#e2e8f0"/>
+      <stop offset="100%" stop-color="#94a3b8"/>
+    </linearGradient>
+    <linearGradient id="accentSlate" x1="136" y1="6" x2="198" y2="28" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="60%" stop-color="#cbd5e1"/>
+      <stop offset="100%" stop-color="#64748b"/>
+    </linearGradient>
+    <filter id="word3dShadow" x="-10%" y="-15%" width="125%" height="140%">
+      <feDropShadow dx="0" dy="4" stdDeviation="2.5" flood-color="#000000" flood-opacity="0.78"/>
+    </filter>
+  </defs>
+
+  <!-- Tilted Open Cinema Clapper Arm above .in -->
+  <g transform="rotate(-12 140 22)" filter="url(#word3dShadow)">
+    <rect x="139" y="12.5" width="54" height="8" rx="4" fill="#312e81"/>
+    <rect x="139" y="10" width="54" height="8" rx="4" fill="url(#accentSlate)"/>
+    <polygon points="148,10 155,10 150,18 143,18" fill="#090d16"/>
+    <polygon points="163,10 170,10 165,18 158,18" fill="#090d16"/>
+    <polygon points="178,10 185,10 180,18 173,18" fill="#ff3b5c"/>
+  </g>
+
+  <!-- Clapper Hinge Bar above .in -->
+  <g filter="url(#word3dShadow)">
+    <rect x="140" y="25.5" width="52" height="5" rx="2.5" fill="#1e293b"/>
+    <rect x="140" y="24" width="52" height="5" rx="2.5" fill="url(#wordChrome)"/>
+    <circle cx="144" cy="26.5" r="1.5" fill="#22d3ee"/>
+  </g>
+
+  <!-- 3D Extruded Bold Italic Wordmark: clipping.in -->
+  <g transform="skewX(-10)" filter="url(#word3dShadow)">
+    <text x="16" y="55" font-family="Inter, Segoe UI, Arial, sans-serif" font-weight="900" font-size="33" letter-spacing="-1" fill="#1e1b4b">clipping.in</text>
+    <text x="14.5" y="53.5" font-family="Inter, Segoe UI, Arial, sans-serif" font-weight="900" font-size="33" letter-spacing="-1" fill="#4f46e5" opacity="0.65">clipping.in</text>
+    <text x="13" y="52" font-family="Inter, Segoe UI, Arial, sans-serif" font-weight="900" font-size="33" letter-spacing="-1" fill="url(#wordChrome)">clipping<tspan fill="#22d3ee">.</tspan>in</text>
+  </g>
+</svg>

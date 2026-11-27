@@ -1,0 +1,2275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/svg+xml" href="/static/clipping-icon-3d.svg" />
+  <title>clipping.in — Ultra-3D AI Video Editing Suite &amp; Pay-Per-Publish</title>
+  <style>
+    :root {
+      --bg: #040508;
+      --bg-rack: rgba(12, 14, 21, 0.84);
+      --bg-elev: rgba(16, 19, 29, 0.82);
+      --bg-card: rgba(18, 21, 32, 0.88);
+      --bg-soft: rgba(28, 33, 50, 0.88);
+      --border: rgba(255, 255, 255, 0.09);
+      --border-hi: rgba(255, 255, 255, 0.19);
+      --border-glow: rgba(139, 92, 246, 0.6);
+      --text: #f8fafc;
+      --text-dim: #94a3b8;
+      --text-muted: #64748b;
+      --coral: #ff3b5c;
+      --amber: #f59e0b;
+      --violet: #8b5cf6;
+      --indigo: #6366f1;
+      --cyan: #22d3ee;
+      --green: #10b981;
+      --grad-nle: linear-gradient(135deg, #ff3b5c 0%, #a855f7 48%, #22d3ee 100%);
+      --grad: linear-gradient(135deg, #a855f7 0%, #6366f1 52%, #06b6d4 100%);
+      --grad-emerald: linear-gradient(135deg, #34d399 0%, #10b981 55%, #059669 100%);
+      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --bezel-3d:
+        0 30px 70px -18px rgba(0, 0, 0, 0.88),
+        0 14px 32px -10px rgba(0, 0, 0, 0.65),
+        0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+        0 1.5px 0 0 rgba(255, 255, 255, 0.2) inset,
+        0 -2px 0 0 rgba(0, 0, 0, 0.55) inset;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+      background:
+        radial-gradient(ellipse 90% 55% at 50% -10%, rgba(168, 85, 247, 0.14), transparent 65%),
+        radial-gradient(ellipse 65% 45% at 90% 10%, rgba(34, 211, 238, 0.1), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    #bg3d {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -3;
+      pointer-events: none;
+    }
+
+    .studio-floor {
+      position: fixed;
+      inset: -10% -20% -35% -20%;
+      z-index: -2;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+      background-size: 64px 64px;
+      transform: perspective(900px) rotateX(68deg) translateY(32vh);
+      mask-image: radial-gradient(ellipse 65% 60% at 50% 45%, rgba(0, 0, 0, 0.85), transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse 65% 60% at 50% 45%, rgba(0, 0, 0, 0.85), transparent 80%);
+    }
+
+    .ambient-orbs {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.28;
+      animation: orbFloat 16s ease-in-out infinite alternate;
+    }
+
+    .orb-1 { width: 520px; height: 520px; background: #ff3b5c; top: -210px; left: -120px; opacity: 0.2; }
+    .orb-2 { width: 520px; height: 520px; background: #7c3aed; top: -150px; left: 32%; animation-delay: -4s; }
+    .orb-3 { width: 480px; height: 480px; background: #06b6d4; bottom: -180px; right: -100px; animation-delay: -8s; }
+
+    @keyframes orbFloat {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(42px, 32px, 24px) scale(1.1); }
+    }
+
+    .mono { font-family: var(--mono); }
+
+    /* Floating 3D NLE Control Bar */
+    .navbar {
+      position: sticky;
+      top: 12px;
+      z-index: 50;
+      max-width: 1400px;
+      margin: 12px auto 0;
+      padding: 0 20px;
+    }
+
+    .nav-inner {
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      background: linear-gradient(180deg, rgba(20, 23, 34, 0.88), rgba(10, 12, 18, 0.94));
+      border: 1px solid var(--border-hi);
+      box-shadow: var(--bezel-3d);
+      border-radius: 18px;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      position: relative;
+    }
+
+    .nav-inner::before {
+      content: "";
+      position: absolute;
+      left: 22px;
+      right: 22px;
+      top: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 59, 92, 0.7), rgba(168, 85, 247, 0.8), rgba(34, 211, 238, 0.7), transparent);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      transform-style: preserve-3d;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: var(--grad-nle);
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1rem;
+      color: white;
+      box-shadow:
+        0 12px 28px rgba(255, 59, 92, 0.36),
+        0 4px 12px rgba(139, 92, 246, 0.45),
+        0 1px 0 rgba(255, 255, 255, 0.5) inset;
+      transform: perspective(450px) rotateY(-14deg) rotateX(10deg);
+      transition: transform 0.25s cubic-bezier(.2,.8,.2,1);
+    }
+
+    .brand:hover .brand-icon {
+      transform: perspective(450px) rotateY(12deg) rotateX(-8deg) scale(1.06);
+    }
+
+    .brand-icon img, .drop-icon img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+      border-radius: inherit;
+    }
+
+    .brand-wordmark {
+      height: 36px;
+      width: auto;
+      display: block;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.7));
+      transition: transform 0.25s ease;
+    }
+
+    .brand:hover .brand-wordmark {
+      transform: perspective(500px) rotateY(4deg) translateZ(4px);
+    }
+
+    .brand-name {
+      font-weight: 900;
+      font-size: 1.12rem;
+      letter-spacing: -0.03em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .rec-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 0.64rem;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(255, 59, 92, 0.16);
+      border: 1px solid rgba(255, 59, 92, 0.45);
+      color: #fda4af;
+    }
+
+    .rec-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--coral);
+      box-shadow: 0 0 10px var(--coral);
+      animation: pulseRec 1.5s infinite;
+    }
+
+    @keyframes pulseRec {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.82); }
+    }
+
+    .brand-tag {
+      font-size: 0.71rem;
+      color: var(--text-dim);
+      display: block;
+      margin-top: 1px;
+    }
+
+    .nav-center {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tabs {
+      display: flex;
+      background: rgba(5, 6, 10, 0.82);
+      border: 1px solid var(--border);
+      padding: 4px;
+      border-radius: 12px;
+      gap: 4px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.5) inset;
+      flex-wrap: wrap;
+    }
+
+    .nav-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-dim);
+      padding: 7px 13px;
+      border-radius: 9px;
+      font-size: 0.81rem;
+      font-weight: 650;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-tab.active {
+      background: var(--grad);
+      color: white;
+      box-shadow:
+        0 4px 16px rgba(99, 102, 241, 0.45),
+        0 1px 0 rgba(255, 255, 255, 0.3) inset;
+    }
+
+    .smpte-clock {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--amber);
+      background: rgba(8, 10, 15, 0.9);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      padding: 6px 10px;
+      border-radius: 9px;
+      letter-spacing: 0.05em;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.45) inset;
+    }
+
+    .nav-right {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex-wrap: wrap;
+    }
+
+    .bill-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(14, 17, 27, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      padding: 7px 12px;
+      border-radius: 11px;
+      font-size: 0.8rem;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), 0 1px 0 rgba(255,255,255,0.08) inset;
+    }
+
+    .bill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 12px var(--green);
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    /* Tactile 3D Deck Buttons */
+    .btn {
+      border: none;
+      border-radius: 11px;
+      padding: 10px 15px;
+      font-size: 0.85rem;
+      font-weight: 650;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.16s cubic-bezier(.2,.8,.2,1), box-shadow 0.2s ease, opacity 0.15s ease;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn:hover:not(:disabled) { transform: translate3d(0, -2px, 8px); }
+    .btn:active:not(:disabled) { transform: translate3d(0, 1px, 0); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--grad-nle);
+      color: white;
+      box-shadow:
+        0 14px 32px rgba(255, 59, 92, 0.3),
+        0 8px 24px rgba(139, 92, 246, 0.42),
+        0 1px 0 rgba(255, 255, 255, 0.42) inset,
+        0 -2px 0 rgba(0, 0, 0, 0.3) inset;
+    }
+
+    .btn-emerald {
+      background: var(--grad-emerald);
+      color: #022c22;
+      font-weight: 800;
+      box-shadow:
+        0 12px 26px rgba(16, 185, 129, 0.34),
+        0 1px 0 rgba(255, 255, 255, 0.5) inset,
+        0 -2px 0 rgba(0, 0, 0, 0.25) inset;
+    }
+
+    .btn-cyan {
+      background: linear-gradient(135deg, #22d3ee, #3b82f6);
+      color: #031525;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(34, 211, 238, 0.3), 0 1px 0 rgba(255,255,255,0.45) inset;
+    }
+
+    .btn-ghost {
+      background: linear-gradient(180deg, rgba(32, 37, 56, 0.9), rgba(20, 24, 37, 0.94));
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255,255,255,0.08) inset;
+    }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.15);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-sm { padding: 7px 11px; font-size: 0.78rem; border-radius: 9px; }
+    .btn-xs { padding: 5px 9px; font-size: 0.72rem; border-radius: 8px; }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 22px 20px 60px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; animation: fadeIn 0.25s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Ultra-3D NLE Studio Stage */
+    .hero-card {
+      backdrop-filter: blur(24px) saturate(150%);
+      background: linear-gradient(160deg, rgba(20, 24, 37, 0.9), rgba(8, 10, 16, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 26px;
+      box-shadow: var(--bezel-3d);
+      margin-bottom: 30px;
+      position: relative;
+      overflow: hidden;
+      transform-style: preserve-3d;
+    }
+
+    .nle-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 22px;
+      background: linear-gradient(180deg, rgba(28, 32, 48, 0.95), rgba(16, 19, 29, 0.95));
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .nle-lights { display: flex; align-items: center; gap: 7px; }
+    .nle-dot { width: 9px; height: 9px; border-radius: 50%; }
+    .nle-specs { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .nle-tag {
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #cbd5e1;
+      cursor: pointer;
+    }
+
+    .hero-inner { padding: 26px 28px 28px; }
+
+    .hero-grid {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1.18fr 1fr;
+      gap: 26px;
+      align-items: stretch;
+    }
+
+    @media (max-width: 980px) { .hero-grid { grid-template-columns: 1fr; } }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      padding: 5px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      font-family: var(--mono);
+    }
+
+    .hero-title {
+      margin: 0 0 10px;
+      font-size: clamp(1.65rem, 2.75vw, 2.35rem);
+      font-weight: 900;
+      letter-spacing: -0.035em;
+      line-height: 1.12;
+    }
+
+    .hero-title span {
+      background: linear-gradient(120deg, #ff6b81 0%, #c084fc 48%, #22d3ee 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-sub {
+      color: var(--text-dim);
+      font-size: 0.92rem;
+      margin: 0 0 18px;
+      max-width: 60ch;
+    }
+
+    .dropzone {
+      position: relative;
+      border: 1.5px dashed rgba(168, 85, 247, 0.45);
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 59, 92, 0.1), transparent 55%),
+        repeating-linear-gradient(0deg, rgba(255,255,255,0.015) 0 1px, transparent 1px 28px),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0 1px, transparent 1px 28px),
+        rgba(6, 8, 13, 0.88);
+      border-radius: 18px;
+      padding: 28px 22px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.24s cubic-bezier(.2,.8,.2,1), border-color 0.2s ease, box-shadow 0.25s ease;
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.65) inset;
+      transform: perspective(900px) rotateX(1.5deg);
+    }
+
+    .dropzone::before, .dropzone::after {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      border-color: rgba(34, 211, 238, 0.6);
+      border-style: solid;
+      pointer-events: none;
+    }
+    .dropzone::before { top: 10px; left: 10px; border-width: 2px 0 0 2px; border-radius: 4px 0 0 0; }
+    .dropzone::after { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; border-radius: 0 0 4px 0; }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--cyan);
+      transform: perspective(900px) rotateX(0deg) translate3d(0, -4px, 14px);
+      box-shadow: 0 20px 42px rgba(0, 0, 0, 0.65), 0 0 0 4px rgba(34, 211, 238, 0.14);
+    }
+
+    .drop-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 12px;
+      border-radius: 15px;
+      background: var(--grad-nle);
+      display: grid;
+      place-items: center;
+      color: white;
+      font-size: 1.35rem;
+      box-shadow: 0 14px 30px rgba(255, 59, 92, 0.35), 0 6px 18px rgba(139, 92, 246, 0.45), 0 1px 0 rgba(255, 255, 255, 0.45) inset;
+      transform: perspective(360px) rotateX(14deg) rotateY(-8deg);
+    }
+
+    .file-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 12px;
+      background: rgba(16, 22, 36, 0.95);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      padding: 6px 14px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      font-family: var(--mono);
+      color: #e0f2fe;
+    }
+
+    /* Right Column: 3D Multi-Track Preview + Deck */
+    .studio-right { display: flex; flex-direction: column; gap: 14px; transform-style: preserve-3d; }
+
+    .nle-mini-timeline {
+      background: linear-gradient(175deg, rgba(14, 17, 27, 0.94), rgba(7, 9, 14, 0.98));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 13px 15px;
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.12) inset;
+      transform: perspective(900px) rotateY(-3deg) rotateX(2deg);
+      transition: transform 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .nle-mini-timeline:hover { transform: perspective(900px) rotateY(0deg) rotateX(0deg); }
+
+    .tl-ruler {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .tl-tracks { position: relative; display: flex; flex-direction: column; gap: 6px; }
+
+    .tl-playhead {
+      position: absolute;
+      top: -8px;
+      bottom: -4px;
+      width: 2px;
+      background: var(--coral);
+      box-shadow: 0 0 12px var(--coral);
+      z-index: 4;
+      pointer-events: none;
+      animation: playheadSweep 7s linear infinite;
+    }
+
+    .tl-playhead::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -4px;
+      width: 10px;
+      height: 8px;
+      background: var(--coral);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+
+    @keyframes playheadSweep { 0% { left: 10%; } 100% { left: 92%; } }
+
+    .tl-row { display: grid; grid-template-columns: 34px 1fr; gap: 8px; align-items: center; }
+
+    .tl-label {
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 5px;
+      text-align: center;
+      padding: 4px 0;
+    }
+
+    .tl-lane {
+      height: 24px;
+      background: rgba(4, 6, 10, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 7px;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      padding: 0 6px;
+    }
+
+    .tl-clip-block {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      border-radius: 5px;
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      padding: 0 7px;
+      color: white;
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.3) inset;
+    }
+
+    .tl-clip-v1 { background: linear-gradient(90deg, #7c3aed, #a855f7); border: 1px solid rgba(216, 180, 254, 0.45); }
+    .tl-clip-v2 { background: linear-gradient(90deg, #db2777, #ff3b5c); border: 1px solid rgba(253, 164, 175, 0.45); }
+    .tl-wave { display: flex; align-items: center; gap: 2px; width: 100%; height: 16px; }
+    .tl-wave span { flex: 1; background: linear-gradient(180deg, #22d3ee, #0284c7); border-radius: 2px; opacity: 0.82; }
+    .tl-kf { position: absolute; width: 8px; height: 8px; background: var(--amber); transform: rotate(45deg); box-shadow: 0 0 10px var(--amber); }
+
+    .config-panel {
+      background: linear-gradient(170deg, rgba(16, 20, 32, 0.9), rgba(9, 11, 18, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 20px 42px rgba(0, 0, 0, 0.55), 0 1px 0 rgba(255, 255, 255, 0.12) inset;
+      transform: perspective(900px) rotateY(-2deg);
+      transition: transform 0.25s ease;
+    }
+
+    .config-panel:hover { transform: perspective(900px) rotateY(0deg); }
+
+    .field-label {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .prompt-input, textarea.prompt-input {
+      width: 100%;
+      background: rgba(6, 8, 13, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 11px 13px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.45) inset;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .prompt-input:focus, textarea.prompt-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.2), 0 2px 8px rgba(0,0,0,0.45) inset;
+    }
+
+    .pills-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .seg-pill {
+      background: linear-gradient(180deg, rgba(28, 34, 52, 0.92), rgba(18, 22, 35, 0.95));
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      padding: 8px 14px;
+      border-radius: 9px;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.35), 0 1px 0 rgba(255,255,255,0.08) inset;
+    }
+
+    .seg-pill.active {
+      background: var(--grad);
+      border-color: rgba(255,255,255,0.28);
+      color: white;
+      box-shadow: 0 6px 18px rgba(139, 92, 246, 0.45);
+    }
+
+    .config-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+    /* Pipeline Render Rack */
+    .progress-box {
+      margin-top: 20px;
+      background: rgba(7, 9, 14, 0.92);
+      border: 1px solid var(--border-glow);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: none;
+      box-shadow: 0 14px 36px rgba(139, 92, 246, 0.2);
+    }
+
+    .progress-box.visible { display: block; }
+    .progress-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.86rem; font-weight: 600; margin-bottom: 10px; font-family: var(--mono); }
+    .progress-track { height: 10px; background: #0b0e17; border: 1px solid rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; margin-bottom: 12px; }
+    .progress-fill { height: 100%; width: 0%; background: var(--grad-nle); border-radius: 999px; box-shadow: 0 0 18px rgba(255, 59, 92, 0.7); transition: width 0.35s ease; }
+    .steps-mini { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 680px) { .steps-mini { grid-template-columns: repeat(2, 1fr); } }
+
+    .step-chip { font-family: var(--mono); font-size: 0.74rem; padding: 8px 10px; border-radius: 9px; background: rgba(18, 22, 34, 0.9); border: 1px solid var(--border); color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+    .step-chip.active { border-color: var(--coral); color: #ffe4e6; background: rgba(255, 59, 92, 0.16); }
+    .step-chip.done { border-color: rgba(16,185,129,0.5); color: #6ee7b7; background: rgba(16,185,129,0.14); }
+
+    .workspace-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 18px; }
+    .project-pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+    .proj-pill {
+      background: linear-gradient(180deg, rgba(24, 28, 43, 0.88), rgba(14, 17, 27, 0.92));
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+      padding: 8px 14px;
+      border-radius: 11px;
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.35), 0 1px 0 rgba(255,255,255,0.08) inset;
+      transition: transform 0.15s ease, border-color 0.2s ease;
+    }
+
+    .proj-pill:hover { transform: translateY(-2px); }
+    .proj-pill.active { border-color: var(--violet); background: linear-gradient(180deg, rgba(139, 92, 246, 0.26), rgba(76, 29, 149, 0.22)); color: var(--text); box-shadow: 0 10px 24px rgba(139, 92, 246, 0.28); }
+
+    .badge { font-family: var(--mono); font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 6px; text-transform: uppercase; }
+    .badge.COMPLETED { background: rgba(16,185,129,0.18); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.35); }
+    .badge.PROCESSING { background: rgba(245,158,11,0.2); color: #fcd34d; border: 1px solid rgba(245,158,11,0.35); }
+    .badge.FAILED { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
+
+    .controls-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    select.select-input { background: rgba(14, 17, 27, 0.92); backdrop-filter: blur(12px); border: 1px solid var(--border-hi); color: var(--text); padding: 8px 12px; border-radius: 10px; font-size: 0.82rem; outline: none; }
+
+    /* Ultra-3D Reference Monitor Clip Cards */
+    .clips-container.grid-view { display: grid; grid-template-columns: repeat(auto-fill, minmax(355px, 1fr)); gap: 24px; }
+    .clips-container.list-view { display: flex; flex-direction: column; gap: 18px; }
+
+    .clip-card {
+      backdrop-filter: blur(20px) saturate(145%);
+      background: linear-gradient(165deg, rgba(22, 26, 40, 0.92), rgba(9, 11, 18, 0.96));
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-radius: 22px;
+      padding: 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--bezel-3d);
+      transform-style: preserve-3d;
+      transition: transform 0.18s ease-out, border-color 0.2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .clip-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 0%), rgba(34, 211, 238, 0.15), rgba(255, 59, 92, 0.08) 35%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .clip-card:hover::after { opacity: 1; }
+    .clip-card:hover { border-color: rgba(34, 211, 238, 0.55); }
+
+    .clips-container.list-view .clip-card { display: grid; grid-template-columns: 240px 1fr; gap: 22px; align-items: start; }
+    @media (max-width: 720px) { .clips-container.list-view .clip-card { grid-template-columns: 1fr; } }
+
+    .monitor-head { display: flex; justify-content: space-between; align-items: center; font-family: var(--mono); font-size: 0.68rem; color: var(--text-dim); padding: 0 4px; transform: translateZ(10px); }
+
+    .video-shell {
+      position: relative;
+      background: #020305;
+      border-radius: 15px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      justify-content: center;
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.75);
+      transform: translateZ(18px);
+    }
+
+    .video-shell::before, .video-shell::after { content: ""; position: absolute; width: 14px; height: 14px; border-color: rgba(255, 255, 255, 0.45); border-style: solid; z-index: 3; pointer-events: none; }
+    .video-shell::before { bottom: 44px; left: 10px; border-width: 0 0 1.5px 1.5px; }
+    .video-shell::after { bottom: 44px; right: 10px; border-width: 0 1.5px 1.5px 0; }
+    .video-shell video { width: 100%; aspect-ratio: 9 / 16; max-height: 410px; object-fit: contain; display: block; }
+    .clips-container.list-view .video-shell video { max-height: 350px; }
+
+    .time-chip { position: absolute; top: 10px; left: 10px; background: rgba(6, 7, 11, 0.86); backdrop-filter: blur(8px); border: 1px solid rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 7px; font-family: var(--mono); font-size: 0.72rem; font-weight: 700; color: #fde68a; z-index: 3; }
+    .pub-ribbon { position: absolute; top: 10px; right: 10px; background: var(--grad-emerald); color: #022c22; padding: 4px 10px; border-radius: 7px; font-family: var(--mono); font-size: 0.7rem; font-weight: 800; box-shadow: 0 6px 16px rgba(16, 185, 129, 0.5); z-index: 3; }
+
+    .clip-body { display: flex; flex-direction: column; gap: 11px; height: 100%; transform: translateZ(10px); }
+    .score-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .virality-badge { display: flex; align-items: center; gap: 11px; }
+
+    .score-ring {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-weight: 900;
+      font-size: 1.15rem;
+      background: var(--grad-nle);
+      color: white;
+      box-shadow: 0 12px 24px rgba(139, 92, 246, 0.45), 0 1px 0 rgba(255, 255, 255, 0.45) inset;
+      transform: translateZ(18px);
+    }
+
+    .score-ring.high { background: linear-gradient(135deg, #34d399, #22d3ee); color: #022c22; }
+    .score-ring.mid { background: linear-gradient(135deg, #ff3b5c, #a855f7); }
+    .score-ring.low { background: var(--bg-soft); color: var(--text-dim); box-shadow: none; }
+
+    .pillars { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .pillar { background: rgba(7, 9, 15, 0.88); border: 1px solid rgba(255, 255, 255, 0.08); border-radius: 10px; padding: 8px 9px; box-shadow: 0 2px 6px rgba(0,0,0,0.4) inset; }
+    .pillar-top { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 0.7rem; color: var(--text-dim); margin-bottom: 5px; }
+    .pillar-bar { height: 6px; border-radius: 999px; background: #141826; overflow: hidden; }
+    .pillar-fill { height: 100%; background: linear-gradient(90deg, #22d3ee, #a855f7, #ff3b5c); border-radius: 999px; }
+
+    .hooks-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .hook-tag { font-family: var(--mono); font-size: 0.7rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: rgba(139, 92, 246, 0.16); color: #ddd6fe; border: 1px solid rgba(139, 92, 246, 0.35); }
+
+    .transcript-box {
+      background: rgba(7, 9, 15, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-left: 3px solid var(--amber);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      min-height: 60px;
+      line-height: 1.55;
+    }
+
+    .transcript-box mark { background: rgba(245, 158, 11, 0.28); color: #fef3c7; padding: 0 4px; border-radius: 4px; }
+
+    .clip-actions { display: flex; gap: 7px; margin-top: auto; flex-wrap: wrap; }
+
+    /* Shared Data Panels, Grids, Social & Contact */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 24px; }
+    @media (max-width: 900px) { .kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+
+    .kpi-card {
+      backdrop-filter: blur(18px);
+      background: linear-gradient(160deg, rgba(22, 26, 40, 0.88), rgba(10, 12, 20, 0.94));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--bezel-3d);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .kpi-card:hover { transform: perspective(700px) translate3d(0, -5px, 12px) rotateX(2deg); border-color: rgba(34,211,238,0.45); }
+    .kpi-label { font-family: var(--mono); font-size: 0.74rem; color: var(--text-dim); text-transform: uppercase; }
+    .kpi-val { font-size: 1.7rem; font-weight: 900; margin-top: 6px; letter-spacing: -0.02em; }
+
+    .panel-card {
+      backdrop-filter: blur(20px);
+      background: linear-gradient(165deg, rgba(18, 22, 34, 0.88), rgba(10, 12, 19, 0.94));
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 22px;
+      box-shadow: var(--bezel-3d);
+    }
+
+    .two-col { display: grid; grid-template-columns: 1.15fr 1fr; gap: 20px; }
+    @media (max-width: 900px) { .two-col { grid-template-columns: 1fr; } }
+
+    .social-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+    .social-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 13px;
+      background: rgba(8, 10, 17, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 650;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.2s ease;
+    }
+    .social-btn:hover { transform: translate3d(0, -3px, 8px); border-color: var(--cyan); box-shadow: 0 12px 24px rgba(0,0,0,0.45); }
+
+    .feat-row { display: grid; grid-template-columns: 170px 1fr 64px; align-items: center; gap: 10px; margin-bottom: 9px; font-size: 0.8rem; }
+    .feat-track { height: 9px; background: #07090f; border: 1px solid rgba(255,255,255,0.08); border-radius: 999px; overflow: hidden; }
+    .feat-bar { height: 100%; background: var(--grad-nle); border-radius: 999px; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--text-dim); font-family: var(--mono); font-weight: 700; font-size: 0.72rem; text-transform: uppercase; }
+
+    .empty-state { text-align: center; padding: 50px 20px; background: var(--bg-elev); backdrop-filter: blur(14px); border: 1px dashed rgba(255, 255, 255, 0.16); border-radius: 20px; color: var(--text-dim); box-shadow: var(--bezel-3d); }
+
+    /* Modals */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(3, 4, 8, 0.82); backdrop-filter: blur(12px); z-index: 70; display: none; place-items: center; padding: 20px; }
+    .modal-backdrop.open { display: grid; }
+    .modal-box { width: min(920px, 100%); height: 85vh; background: #0d1019; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 20px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 32px 80px rgba(0,0,0,0.85); }
+    .modal-box-sm { width: min(640px, 100%); max-height: 88vh; background: #0d1019; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 22px; display: flex; flex-direction: column; overflow: hidden; box-shadow: var(--bezel-3d); }
+    .modal-head { padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); }
+    .modal-body { padding: 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .modal-box iframe { flex: 1; border: none; width: 100%; background: #fff; }
+
+    /* Footer */
+    .studio-footer {
+      max-width: 1400px;
+      margin: 0 auto 30px;
+      padding: 0 20px;
+    }
+
+    .footer-inner {
+      backdrop-filter: blur(18px);
+      background: rgba(11, 13, 21, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--text-dim);
+      box-shadow: var(--bezel-3d);
+    }
+
+    /* Toasts */
+    .toast-stack { position: fixed; right: 20px; bottom: 20px; z-index: 80; display: flex; flex-direction: column; gap: 10px; }
+    .toast { backdrop-filter: blur(16px); background: rgba(14, 17, 28, 0.94); border: 1px solid var(--border-glow); color: var(--text); padding: 12px 16px; border-radius: 12px; font-size: 0.85rem; box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65); animation: slideIn 0.2s ease; }
+    @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <canvas id="bg3d"></canvas>
+  <div class="studio-floor"></div>
+  <div class="ambient-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="#" class="brand" onclick="switchView('studio'); return false;">
+        <div class="brand-icon" style="background:none; box-shadow:none;">
+          <img src="/static/clipping-icon-3d.svg" alt="clipping.in 3D icon" />
+        </div>
+        <div>
+          <span class="brand-name">
+            <img class="brand-wordmark" src="/static/clipping-logo-3d.svg" alt="clipping.in" />
+            <span class="rec-badge"><span class="rec-dot"></span>REC · NLE 3D</span>
+          </span>
+          <span class="brand-tag">AI Non-Linear Highlight Studio &amp; Dynamic Pay-Per-Publish</span>
+        </div>
+      </a>
+
+      <div class="nav-center">
+        <div class="nav-tabs">
+          <button class="nav-tab active" data-view="studio" onclick="switchView('studio')">Timeline Studio</button>
+          <button class="nav-tab" data-view="billing" onclick="switchView('billing')">Billing &amp; Invoices</button>
+          <button class="nav-tab" data-view="ai-data" onclick="switchView('ai-data')">AI Model &amp; Data</button>
+          <button class="nav-tab" data-view="contact" onclick="switchView('contact')">Contact &amp; Social</button>
+        </div>
+        <div class="smpte-clock" id="smpteClock">00:00:00:00</div>
+      </div>
+
+      <div class="nav-right">
+        <div class="bill-pill" title="Dynamic Pay-Per-Publish running bill">
+          <span class="bill-dot"></span>
+          <span>Unbilled: <strong id="navPending">Rs. 0.00</strong></span>
+          <span style="color:var(--text-muted)">|</span>
+          <span style="color:var(--text-dim)" id="navUnbilledCount">0 clips</span>
+        </div>
+        <button id="navInvoiceBtn" class="btn btn-emerald btn-sm" onclick="generateInvoice()" disabled>
+          Generate Invoice
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <!-- 1. STUDIO VIEW -->
+    <section id="view-studio" class="view active">
+      <div class="hero-card">
+        <div class="nle-topbar">
+          <div class="nle-lights">
+            <span class="nle-dot" style="background:#ff3b5c; box-shadow:0 0 8px #ff3b5c;"></span>
+            <span class="nle-dot" style="background:#f59e0b;"></span>
+            <span class="nle-dot" style="background:#10b981;"></span>
+            <span style="margin-left:6px; color:#f1f5f9; font-weight:700;">SEQ_01 // MASTER_CUT_9x16.PRPROJ</span>
+          </div>
+          <div class="nle-specs">
+            <span class="nle-tag" onclick="switchView('ai-data')">MR.HiSum + Ridge (.pkl)</span>
+            <span class="nle-tag" onclick="switchView('billing')">Rs. 15 / Published Cut</span>
+            <span class="nle-tag" onclick="switchView('contact')">Social &amp; Support</span>
+            <a class="nle-tag" href="/admin" target="_blank" style="text-decoration:none; color:#22d3ee;">Admin Ops Console &#8599;</a>
+          </div>
+        </div>
+
+        <div class="hero-inner">
+          <div class="hero-grid">
+            <div>
+              <div class="hero-eyebrow">&#9670; AI Non-Linear Editor · Self-Training Cut Engine</div>
+              <h1 class="hero-title">1 long video, <span>3D-edited viral Shorts</span> in seconds.</h1>
+              <p class="hero-sub">
+                Ingest raw footage into the 3D Timeline Bin. <strong>MRHiSumHighlightNet</strong>, <strong>scikit-learn Regressor</strong>, and <strong>Whisper AI</strong> score every beat, slice peak cuts, and auto-track speakers in 9:16. Pay only <strong>Rs. 15.00</strong> per published cut.
+              </p>
+
+              <div id="dropzone" class="dropzone" onclick="document.getElementById('videoFile').click()">
+                <input type="file" id="videoFile" accept="video/*" hidden />
+                <div class="drop-icon" style="background:none; box-shadow:none;"><img src="/static/clipping-icon-3d.svg" alt="Drop video into clipping.in" /></div>
+                <div style="font-weight:800; font-size:1.02rem; letter-spacing:-0.01em;">Drop Master Footage into Source Monitor</div>
+                <div style="color:var(--text-dim); font-size:0.81rem; margin-top:4px;">MP4, MOV, MKV, WEBM · Auto RMS audio peak detection + 9:16 face-lock framing</div>
+                <div id="selectedFilePill" class="file-pill" style="display:none;"></div>
+              </div>
+            </div>
+
+            <div class="studio-right">
+              <div class="nle-mini-timeline">
+                <div class="tl-ruler">
+                  <span>00:00:00</span>
+                  <span>00:15:00</span>
+                  <span>00:30:00</span>
+                  <span>00:45:00</span>
+                  <span style="color:var(--amber);">01:00:00</span>
+                </div>
+                <div class="tl-tracks">
+                  <div class="tl-playhead"></div>
+                  <div class="tl-row">
+                    <div class="tl-label" style="color:#d8b4fe;">V1</div>
+                    <div class="tl-lane">
+                      <div class="tl-clip-block tl-clip-v1" style="left:8%; width:26%;">CUT_01 · FACE</div>
+                      <div class="tl-clip-block tl-clip-v2" style="left:41%; width:24%;">CUT_02 · PEAK</div>
+                      <div class="tl-clip-block tl-clip-v1" style="left:71%; width:22%;">CUT_03</div>
+                    </div>
+                  </div>
+                  <div class="tl-row">
+                    <div class="tl-label" style="color:#67e8f9;">A1</div>
+                    <div class="tl-lane">
+                      <div class="tl-wave">
+                        <span style="height:40%"></span><span style="height:85%"></span><span style="height:55%"></span>
+                        <span style="height:95%"></span><span style="height:45%"></span><span style="height:70%"></span>
+                        <span style="height:35%"></span><span style="height:92%"></span><span style="height:80%"></span>
+                        <span style="height:50%"></span><span style="height:60%"></span><span style="height:98%"></span>
+                        <span style="height:75%"></span><span style="height:42%"></span><span style="height:88%"></span>
+                        <span style="height:62%"></span><span style="height:48%"></span><span style="height:90%"></span>
+                        <span style="height:72%"></span><span style="height:36%"></span><span style="height:82%"></span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="tl-row">
+                    <div class="tl-label" style="color:#fcd34d;">AI</div>
+                    <div class="tl-lane">
+                      <div class="tl-kf" style="left:21%;"></div>
+                      <div class="tl-kf" style="left:53%;"></div>
+                      <div class="tl-kf" style="left:82%;"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="config-panel">
+                <div>
+                  <label class="field-label" for="keywordsInput">Director Cut Prompt / Hook Keywords</label>
+                  <input
+                    id="keywordsInput"
+                    class="prompt-input"
+                    type="text"
+                    placeholder="e.g. secret, mistake, ai, startup, growth"
+                  />
+                </div>
+
+                <div class="config-cols">
+                  <div>
+                    <span class="field-label">Clip Cut Duration</span>
+                    <div class="pills-row" id="durationPills">
+                      <button type="button" class="seg-pill active" data-val="15" onclick="selectOption('duration', 15, this)">15s</button>
+                      <button type="button" class="seg-pill" data-val="25" onclick="selectOption('duration', 25, this)">25s</button>
+                      <button type="button" class="seg-pill" data-val="30" onclick="selectOption('duration', 30, this)">30s</button>
+                    </div>
+                  </div>
+                  <div>
+                    <span class="field-label">Timeline Cuts</span>
+                    <div class="pills-row" id="topkPills">
+                      <button type="button" class="seg-pill" data-val="1" onclick="selectOption('topk', 1, this)">1</button>
+                      <button type="button" class="seg-pill active" data-val="3" onclick="selectOption('topk', 3, this)">3</button>
+                      <button type="button" class="seg-pill" data-val="5" onclick="selectOption('topk', 5, this)">5</button>
+                    </div>
+                  </div>
+                </div>
+
+                <button id="extractBtn" class="btn btn-primary" style="width:100%; padding:14px; font-size:0.95rem;" onclick="uploadVideo()">
+                  &#9654; Render &amp; Extract Highlight Cuts
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="progressBox" class="progress-box">
+            <div class="progress-top">
+              <span id="progressDetail">Uploading master footage...</span>
+              <span id="progressPct" style="color:var(--cyan);">0%</span>
+            </div>
+            <div class="progress-track">
+              <div id="progressFill" class="progress-fill"></div>
+            </div>
+            <div class="steps-mini">
+              <div class="step-chip" id="step-audio">01. FFmpeg A1 Demux</div>
+              <div class="step-chip" id="step-energy">02. Librosa + ML Cut</div>
+              <div class="step-chip" id="step-whisper">03. Whisper EDL</div>
+              <div class="step-chip" id="step-opencv">04. 9:16 + Self-Train</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="workspace-bar">
+        <div class="project-pills" id="projectPills"></div>
+
+        <div class="controls-bar">
+          <select id="sortSelect" class="select-input" onchange="renderActiveJob()">
+            <option value="score">Sort: Virality Score (High → Low)</option>
+            <option value="timeline">Sort: Timeline Order</option>
+          </select>
+          <select id="filterSelect" class="select-input" onchange="renderActiveJob()">
+            <option value="all">Filter: All Cuts</option>
+            <option value="unpublished">Filter: Unpublished</option>
+            <option value="published">Filter: Published</option>
+          </select>
+          <div class="nav-tabs" style="padding:3px;">
+            <button class="nav-tab active" id="viewGridBtn" onclick="setLayout('grid')">Monitors</button>
+            <button class="nav-tab" id="viewListBtn" onclick="setLayout('list')">EDL List</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="projectHeaderBar" class="workspace-bar" style="display:none; margin-bottom:14px;">
+        <div id="projectMeta" style="font-size:0.9rem; color:var(--text-dim);"></div>
+        <div class="controls-bar">
+          <button id="publishAllBtn" class="btn btn-emerald btn-sm" onclick="publishAllActive()">Publish All Cuts</button>
+          <button id="deleteProjBtn" class="btn btn-danger btn-sm" onclick="deleteActiveProject()">Delete Sequence</button>
+        </div>
+      </div>
+
+      <div id="clipsWorkspace"></div>
+    </section>
+
+    <!-- 2. BILLING & INVOICES VIEW -->
+    <section id="view-billing" class="view">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Extracted Cuts</div>
+          <div class="kpi-val" id="kpiTotalClips">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Published Cuts</div>
+          <div class="kpi-val" id="kpiPublished">0</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Unbilled Balance (Rs. 15/clip)</div>
+          <div class="kpi-val" id="kpiPending" style="color:var(--green);">Rs. 0.00</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Invoiced</div>
+          <div class="kpi-val" id="kpiInvoiced">Rs. 0.00</div>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+          <div>
+            <h2 style="margin:0; font-size:1.15rem;">Generated PDF Invoices</h2>
+            <div style="color:var(--text-dim); font-size:0.85rem;">Dynamic pay-per-publish ledger · Only newly published cuts are billed per invoice.</div>
+          </div>
+          <button id="billingGenBtn" class="btn btn-emerald" onclick="generateInvoice()" disabled>
+            Generate PDF Invoice
+          </button>
+        </div>
+        <div id="invoicesTableWrap"></div>
+      </div>
+    </section>
+
+    <!-- 3. AI MODEL & TRAINING DATA VIEW -->
+    <section id="view-ai-data" class="view">
+      <div class="panel-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h2 style="margin:0; font-size:1.25rem;">AI Highlight Engine &amp; MR.HiSum Dataset Telemetry</h2>
+            <div style="color:var(--text-dim); font-size:0.86rem;">
+              Live metrics from trained PyTorch <strong>MRHiSumHighlightNet</strong>, <strong>scikit-learn RidgeRegression (.pkl)</strong>, and Experience-Replay self-training.
+            </div>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-cyan btn-sm" onclick="loadSystemInfo()">&#8635; Refresh Model Metrics</button>
+            <a class="btn btn-ghost btn-sm" href="/admin" target="_blank">Open Admin Console &#8599;</a>
+          </div>
+        </div>
+      </div>
+
+      <div id="aiDataContent">
+        <div class="empty-state">Loading live model metrics and dataset summary...</div>
+      </div>
+    </section>
+
+    <!-- 4. CONTACT & SOCIAL CHANNELS VIEW -->
+    <section id="view-contact" class="view">
+      <div class="two-col">
+        <div class="panel-card">
+          <h2 style="margin:0 0 6px; font-size:1.2rem;">Contact Studio &amp; Demo Inquiry</h2>
+          <p style="margin:0 0 16px; color:var(--text-dim); font-size:0.86rem;">
+            Send feedback, evaluation notes, or custom studio requests. Messages are saved directly to SQLite and appear live inside the Admin Ops Console.
+          </p>
+          <form id="contactForm" onsubmit="submitContactForm(event)" style="display:flex; flex-direction:column; gap:12px;">
+            <div>
+              <label class="field-label" for="contactName">Your Name</label>
+              <input id="contactName" class="prompt-input" type="text" placeholder="e.g. Prof. Sharma / Studio Creator" required />
+            </div>
+            <div>
+              <label class="field-label" for="contactEmail">Email Address</label>
+              <input id="contactEmail" class="prompt-input" type="email" placeholder="e.g. evaluator@college.edu" required />
+            </div>
+            <div>
+              <label class="field-label" for="contactSubject">Subject</label>
+              <input id="contactSubject" class="prompt-input" type="text" placeholder="e.g. Project Evaluation / Billing Query" required />
+            </div>
+            <div>
+              <label class="field-label" for="contactMessage">Message</label>
+              <textarea id="contactMessage" class="prompt-input" rows="4" placeholder="Enter your message or feedback..." required></textarea>
+            </div>
+            <button id="contactSubmitBtn" type="submit" class="btn btn-primary" style="padding:12px;">
+              Send Message to Admin Console
+            </button>
+          </form>
+          <div id="contactStatusBanner" style="margin-top:12px; font-size:0.84rem; color:var(--green);"></div>
+        </div>
+
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <div class="panel-card" style="margin-bottom:0;">
+            <h2 style="margin:0 0 6px; font-size:1.15rem;">Social Media &amp; Publish Channels</h2>
+            <p style="margin:0 0 10px; color:var(--text-dim); font-size:0.85rem;">
+              Launch target creator platforms directly or share <strong>clipping.in</strong> with your team.
+            </p>
+            <div class="social-grid">
+              <a class="social-btn" href="https://studio.youtube.com/" target="_blank" rel="noopener">
+                <span style="color:#ff3b5c; font-weight:900;">&#9654;</span> YouTube Shorts Studio
+              </a>
+              <a class="social-btn" href="https://www.instagram.com/" target="_blank" rel="noopener">
+                <span style="color:#ec4899; font-weight:900;">&#9673;</span> Instagram Reels
+              </a>
+              <a class="social-btn" href="https://www.linkedin.com/" target="_blank" rel="noopener">
+                <span style="color:#38bdf8; font-weight:900;">in</span> LinkedIn Creator
+              </a>
+              <a class="social-btn" href="https://x.com/" target="_blank" rel="noopener">
+                <span style="color:#f8fafc; font-weight:900;">&#120143;</span> X / Twitter Posts
+              </a>
+              <button type="button" class="social-btn" onclick="copyText(window.location.origin); showToast('Studio URL copied to clipboard!');">
+                <span style="color:var(--green);">&#128279;</span> Copy Studio Link
+              </button>
+              <a class="social-btn" href="mailto:team@clipping.in?subject=clipping.in%20Demo">
+                <span style="color:var(--amber);">&#9993;</span> Email Studio Support
+              </a>
+            </div>
+          </div>
+
+          <div class="panel-card" style="margin-bottom:0;">
+            <h2 style="margin:0 0 8px; font-size:1.1rem;">Project Architecture &amp; Evaluator Access</h2>
+            <div style="font-size:0.84rem; color:var(--text-dim); line-height:1.65;">
+              <div><strong>Backend:</strong> FastAPI + SQLite + ReportLab A4 PDF + SQLite Backup ZIP</div>
+              <div><strong>AI Pipeline:</strong> FFmpeg + Librosa RMS + Whisper ASR + OpenCV Face Crop</div>
+              <div><strong>Trained Models:</strong> PyTorch MRHiSumHighlightNet + scikit-learn Ridge (.pkl)</div>
+              <div><strong>Admin Console:</strong> <span class="mono" style="color:var(--cyan);">/admin</span> (Key: <span class="mono" style="color:var(--amber);">clipping-admin-2026</span>)</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:12px;">
+              <button class="btn btn-ghost btn-sm" onclick="copyText('clipping-admin-2026'); showToast('Admin key copied: clipping-admin-2026');">Copy Admin Key</button>
+              <a class="btn btn-cyan btn-sm" href="/admin" target="_blank">Open Admin Telemetry</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="studio-footer">
+    <div class="footer-inner">
+      <div>
+        <strong style="color:var(--text);">clipping.in</strong> · 3D Multimodal Highlight Extraction &amp; Dynamic Pay-Per-Publish Studio
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-ghost btn-xs" onclick="switchView('ai-data')">AI Model &amp; Data</button>
+        <button class="btn btn-ghost btn-xs" onclick="switchView('billing')">Billing &amp; PDFs</button>
+        <button class="btn btn-ghost btn-xs" onclick="switchView('contact')">Contact &amp; Social</button>
+        <a class="btn btn-ghost btn-xs" href="/admin" target="_blank">Admin Ops &amp; Backups</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- PDF MODAL -->
+  <div id="pdfModal" class="modal-backdrop" onclick="if(event.target===this) closePdfModal()">
+    <div class="modal-box">
+      <div class="modal-head">
+        <strong id="pdfModalTitle">Invoice Preview</strong>
+        <div style="display:flex; gap:8px;">
+          <a id="pdfModalNewTab" class="btn btn-ghost btn-sm" href="#" target="_blank">Open in New Tab</a>
+          <button class="btn btn-ghost btn-sm" onclick="closePdfModal()">Close</button>
+        </div>
+      </div>
+      <iframe id="pdfFrame" title="PDF Invoice Preview"></iframe>
+    </div>
+  </div>
+
+  <!-- CLIP AI DATA TELEMETRY MODAL -->
+  <div id="clipDataModal" class="modal-backdrop" onclick="if(event.target===this) closeClipDataModal()">
+    <div class="modal-box-sm">
+      <div class="modal-head">
+        <strong id="clipDataTitle">Clip AI Telemetry Breakdown</strong>
+        <button class="btn btn-ghost btn-sm" onclick="closeClipDataModal()">Close</button>
+      </div>
+      <div id="clipDataBody" class="modal-body">Loading telemetry...</div>
+    </div>
+  </div>
+
+  <!-- SOCIAL MEDIA EXPORT & CAPTION MODAL -->
+  <div id="socialPublishDialog" class="modal-backdrop" onclick="if(event.target===this) closeShareModal()">
+    <div id="socialPublishPanel" class="modal-box-sm">
+      <div class="modal-head">
+        <strong id="socialPublishTitle">Social Media Export &amp; Share</strong>
+        <button class="btn btn-ghost btn-sm" onclick="closeShareModal()">Close</button>
+      </div>
+      <div id="socialPublishBody" class="modal-body">
+        <input type="hidden" id="publishClipIdInput" value="" />
+        <div>
+          <span class="field-label">Select Target Platform</span>
+          <div class="pills-row" id="channelSelectPills">
+            <button type="button" class="seg-pill active" data-plat="youtube" onclick="selectSharePlatform('youtube', this)">YouTube Shorts</button>
+            <button type="button" class="seg-pill" data-plat="instagram" onclick="selectSharePlatform('instagram', this)">Instagram Reels</button>
+            <button type="button" class="seg-pill" data-plat="linkedin" onclick="selectSharePlatform('linkedin', this)">LinkedIn</button>
+            <button type="button" class="seg-pill" data-plat="x" onclick="selectSharePlatform('x', this)">X / Twitter</button>
+          </div>
+        </div>
+        <div>
+          <label class="field-label" for="publishCaptionInput">Auto-Generated Caption &amp; Hashtags</label>
+          <textarea id="publishCaptionInput" class="prompt-input" rows="4"></textarea>
+        </div>
+        <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; color:var(--text-dim); cursor:pointer;">
+          <input type="checkbox" id="publishAndBillChk" checked />
+          Auto-mark cut as Published (+Rs. 15.00 billing + Self-Training signal if unpublished)
+        </label>
+        <div id="publishHistoryBox" style="font-size:0.78rem; color:var(--text-dim);"></div>
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-primary" style="flex:1;" onclick="submitShareModal()">Record Share &amp; Copy Caption</button>
+          <button type="button" class="btn btn-ghost" onclick="copyText(document.getElementById('publishCaptionInput').value); showToast('Caption copied!');">Copy Only</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastStack" class="toast-stack"></div>
+
+  <script>
+    (function startSmpteClock() {
+      const el = document.getElementById("smpteClock");
+      let ticks = 0;
+      setInterval(() => {
+        ticks++;
+        const fps = 24;
+        const f = ticks % fps;
+        const totalSec = Math.floor(ticks / fps);
+        const s = totalSec % 60;
+        const m = Math.floor(totalSec / 60) % 60;
+        const h = Math.floor(totalSec / 3600) % 24;
+        el.textContent = `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}:${String(f).padStart(2,"0")}`;
+      }, 42);
+    })();
+
+    (function init3DEditingStage() {
+      const canvas = document.getElementById("bg3d");
+      const ctx = canvas.getContext("2d");
+      let w = 0, h = 0, mouseX = 0, mouseY = 0;
+
+      function resize() {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      window.addEventListener("pointermove", (e) => {
+        mouseX = (e.clientX / Math.max(w, 1) - 0.5) * 2;
+        mouseY = (e.clientY / Math.max(h, 1) - 0.5) * 2;
+      });
+
+      const palette = [
+        { border: "rgba(168, 85, 247, 0.48)", fill: "rgba(139, 92, 246, 0.12)", bar: "#a855f7" },
+        { border: "rgba(255, 59, 92, 0.45)", fill: "rgba(255, 59, 92, 0.10)", bar: "#ff3b5c" },
+        { border: "rgba(34, 211, 238, 0.45)", fill: "rgba(34, 211, 238, 0.10)", bar: "#22d3ee" },
+        { border: "rgba(245, 158, 11, 0.42)", fill: "rgba(245, 158, 11, 0.09)", bar: "#f59e0b" }
+      ];
+
+      const items = Array.from({ length: 34 }, (_, idx) => ({
+        x: (Math.random() - 0.5) * 1800,
+        y: (Math.random() - 0.5) * 1100,
+        z: Math.random() * 920 + 140,
+        vz: Math.random() * 0.55 + 0.25,
+        kind: idx % 3 === 0 ? "reticle" : "clip",
+        bw: 72 + Math.random() * 90,
+        bh: 24 + Math.random() * 14,
+        color: palette[idx % palette.length],
+        seed: Math.random() * 10
+      }));
+
+      function frame(ts) {
+        ctx.clearRect(0, 0, w, h);
+        const fov = 540;
+        items.sort((a, b) => b.z - a.z);
+
+        for (const it of items) {
+          it.z -= it.vz;
+          if (it.z < 90) {
+            it.z = 1060;
+            it.x = (Math.random() - 0.5) * 1800;
+            it.y = (Math.random() - 0.5) * 1100;
+          }
+          const s = fov / it.z;
+          const sx = w / 2 + (it.x - mouseX * 110) * s;
+          const sy = h / 2 + (it.y - mouseY * 80) * s;
+          if (sx < -220 || sx > w + 220 || sy < -160 || sy > h + 160) continue;
+
+          const alphaFade = Math.min(1, Math.max(0.08, (1060 - it.z) / 860));
+          ctx.save();
+          ctx.globalAlpha = alphaFade * 0.72;
+
+          if (it.kind === "reticle") {
+            const rw = 44 * s, rh = 78 * s;
+            const x0 = sx - rw / 2, y0 = sy - rh / 2;
+            const b = 9 * s;
+            ctx.strokeStyle = it.color.border;
+            ctx.lineWidth = Math.max(1, 1.4 * s);
+            ctx.beginPath();
+            ctx.moveTo(x0, y0 + b); ctx.lineTo(x0, y0); ctx.lineTo(x0 + b, y0);
+            ctx.moveTo(x0 + rw - b, y0); ctx.lineTo(x0 + rw, y0); ctx.lineTo(x0 + rw, y0 + b);
+            ctx.moveTo(x0, y0 + rh - b); ctx.lineTo(x0, y0 + rh); ctx.lineTo(x0 + b, y0 + rh);
+            ctx.moveTo(x0 + rw - b, y0 + rh); ctx.lineTo(x0 + rw, y0 + rh); ctx.lineTo(x0 + rw, y0 + rh - b);
+            ctx.stroke();
+
+            ctx.fillStyle = "#f59e0b";
+            ctx.beginPath();
+            ctx.arc(sx, sy, Math.max(1.2, 2 * s), 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            const cw = it.bw * s, ch = it.bh * s;
+            const rx = sx - cw / 2, ry = sy - ch / 2;
+            ctx.fillStyle = it.color.fill;
+            ctx.strokeStyle = it.color.border;
+            ctx.lineWidth = Math.max(0.8, 1.1 * s);
+            ctx.beginPath();
+            ctx.roundRect ? ctx.roundRect(rx, ry, cw, ch, 5 * s) : ctx.rect(rx, ry, cw, ch);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = it.color.bar;
+            const bars = 8;
+            for (let k = 0; k < bars; k++) {
+              const bx = rx + (cw * 0.1) + k * ((cw * 0.8) / bars);
+              const amp = 0.25 + 0.65 * Math.abs(Math.sin(it.seed + k * 0.9 + ts * 0.0012));
+              const bh = ch * 0.56 * amp;
+              ctx.fillRect(bx, sy - bh / 2, Math.max(1.2, cw * 0.045), bh);
+            }
+          }
+          ctx.restore();
+        }
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    })();
+
+    function bind3DTiltCards() {
+      document.querySelectorAll(".clip-card").forEach(card => {
+        card.onmousemove = (e) => {
+          const rect = card.getBoundingClientRect();
+          const px = (e.clientX - rect.left) / rect.width;
+          const py = (e.clientY - rect.top) / rect.height;
+          const rx = (0.5 - py) * 9;
+          const ry = (px - 0.5) * 9;
+          card.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+          card.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+          card.style.transform = `perspective(1100px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translate3d(0, -6px, 14px)`;
+        };
+        card.onmouseleave = () => {
+          card.style.transform = "";
+        };
+      });
+    }
+
+    const state = {
+      jobs: [],
+      activeJobId: null,
+      billing: null,
+      invoices: [],
+      layout: "grid",
+      clipDuration: 15,
+      topK: 3,
+      pollTimer: null,
+      uploading: false,
+      sharePlatform: "youtube",
+      systemInfo: null
+    };
+
+    const HOOK_SET = new Set([
+      "secret", "mistake", "important", "truth", "never", "always",
+      "how", "why", "best", "worst", "money", "ai", "build", "crazy", "stop"
+    ]);
+
+    function showToast(msg) {
+      const stack = document.getElementById("toastStack");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      stack.appendChild(el);
+      setTimeout(() => el.remove(), 3600);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatTime(sec) {
+      const s = Math.max(0, Math.round(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function highlightTranscript(text, extraKeywords) {
+      const safe = escapeHtml(text || "No speech detected in this segment.");
+      const extra = new Set((extraKeywords || []).map(k => k.toLowerCase()));
+      return safe.replace(/\b([a-zA-Z0-9]+)\b/g, (word) => {
+        const low = word.toLowerCase();
+        return (HOOK_SET.has(low) || extra.has(low)) ? `<mark>${word}</mark>` : word;
+      });
+    }
+
+    function switchView(name) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      document.getElementById(`view-${name}`).classList.add("active");
+      document.querySelectorAll(".navbar .nav-tab").forEach(t => {
+        t.classList.toggle("active", t.dataset.view === name);
+      });
+      if (name === "ai-data") {
+        loadSystemInfo();
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function selectOption(kind, val, btn) {
+      const parent = btn.parentElement;
+      parent.querySelectorAll(".seg-pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      if (kind === "duration") state.clipDuration = val;
+      if (kind === "topk") state.topK = val;
+    }
+
+    function setLayout(mode) {
+      state.layout = mode;
+      document.getElementById("viewGridBtn").classList.toggle("active", mode === "grid");
+      document.getElementById("viewListBtn").classList.toggle("active", mode === "list");
+      renderActiveJob();
+    }
+
+    const dropzone = document.getElementById("dropzone");
+    const fileInput = document.getElementById("videoFile");
+
+    function updateSelectedFileUI() {
+      const pill = document.getElementById("selectedFilePill");
+      if (fileInput.files.length) {
+        const f = fileInput.files[0];
+        const mb = (f.size / (1024 * 1024)).toFixed(1);
+        pill.style.display = "inline-flex";
+        pill.textContent = `SOURCE // ${f.name} · ${mb} MB`;
+      } else {
+        pill.style.display = "none";
+      }
+    }
+
+    fileInput.addEventListener("change", updateSelectedFileUI);
+    dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+    dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+    dropzone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropzone.classList.remove("dragover");
+      if (e.dataTransfer.files.length) {
+        fileInput.files = e.dataTransfer.files;
+        updateSelectedFileUI();
+      }
+    });
+
+    function updateProgressStepper(pct, stage, detail) {
+      const box = document.getElementById("progressBox");
+      box.classList.add("visible");
+      document.getElementById("progressFill").style.width = `${pct}%`;
+      document.getElementById("progressPct").textContent = `${pct}%`;
+      document.getElementById("progressDetail").textContent = detail;
+
+      const sAudio = document.getElementById("step-audio");
+      const sEnergy = document.getElementById("step-energy");
+      const sWhisper = document.getElementById("step-whisper");
+      const sOpencv = document.getElementById("step-opencv");
+      [sAudio, sEnergy, sWhisper, sOpencv].forEach(el => el.className = "step-chip");
+
+      if (pct >= 15 && pct < 35) sAudio.classList.add("active");
+      if (pct >= 35) { sAudio.classList.add("done"); if (pct < 55) sWhisper.classList.add("active"); }
+      if (pct >= 55) { sWhisper.classList.add("done"); if (pct < 65) sEnergy.classList.add("active"); }
+      if (pct >= 65) { sEnergy.classList.add("done"); if (pct < 100) sOpencv.classList.add("active"); }
+      if (pct >= 100 || stage === "COMPLETED") {
+        [sAudio, sEnergy, sWhisper, sOpencv].forEach(el => el.className = "step-chip done");
+      }
+    }
+
+    function uploadVideo() {
+      if (!fileInput.files.length) {
+        showToast("Drop or browse a video file into the Source Monitor first.");
+        return;
+      }
+      const btn = document.getElementById("extractBtn");
+      const formData = new FormData();
+      formData.append("file", fileInput.files[0]);
+      formData.append("clip_duration", String(state.clipDuration));
+      formData.append("top_k", String(state.topK));
+      formData.append("keywords", document.getElementById("keywordsInput").value || "");
+
+      btn.disabled = true;
+      state.uploading = true;
+      updateProgressStepper(5, "UPLOADING", "Ingesting master video into clipping.in NLE bin...");
+
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", "/upload");
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable) {
+          const uploadPct = Math.max(4, Math.round((e.loaded / e.total) * 12));
+          updateProgressStepper(uploadPct, "UPLOADING", `Ingesting footage (${Math.round(e.loaded / e.total * 100)}%)...`);
+        }
+      };
+      xhr.onload = async () => {
+        state.uploading = false;
+        btn.disabled = false;
+        try {
+          const data = JSON.parse(xhr.responseText);
+          if (xhr.status >= 400) throw new Error(data.detail || "Upload failed");
+          state.activeJobId = data.id;
+          fileInput.value = "";
+          updateSelectedFileUI();
+          showToast(`Sequence #${data.id} queued — rendering highlight cuts.`);
+          await refreshAll();
+        } catch (err) {
+          showToast(`Upload error: ${err.message}`);
+          document.getElementById("progressBox").classList.remove("visible");
+        }
+      };
+      xhr.onerror = () => {
+        state.uploading = false;
+        btn.disabled = false;
+        showToast("Network error during upload.");
+      };
+      xhr.send(formData);
+    }
+
+    async function publishClip(clipId) {
+      try {
+        const res = await fetch(`/clips/${clipId}/publish`, { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Publish failed");
+        showToast(`Cut published · +Rs. ${data.charge_added_inr.toFixed(2)} billed · self-training round queued.`);
+        await refreshAll();
+      } catch (err) {
+        showToast(`Error: ${err.message}`);
+      }
+    }
+
+    async function publishAllActive() {
+      if (!state.activeJobId) return;
+      try {
+        const res = await fetch(`/jobs/${state.activeJobId}/publish-all`, { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Failed");
+        showToast(`Published ${data.newly_published} cut(s) · Pending bill: Rs. ${data.billing.pending_amount.toFixed(2)}`);
+        await refreshAll();
+      } catch (err) {
+        showToast(`Error: ${err.message}`);
+      }
+    }
+
+    async function deleteActiveProject() {
+      if (!state.activeJobId) return;
+      try {
+        const res = await fetch(`/jobs/${state.activeJobId}`, { method: "DELETE" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Delete failed");
+        showToast(`Deleted sequence #${state.activeJobId}.`);
+        state.activeJobId = null;
+        await refreshAll();
+      } catch (err) {
+        showToast(`Cannot delete: ${err.message}`);
+      }
+    }
+
+    async function generateInvoice() {
+      try {
+        const res = await fetch("/invoices/generate", { method: "POST" });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Invoice generation failed");
+        showToast(`Invoice ${data.invoice_number} generated (Rs. ${data.total_amount_inr.toFixed(2)}).`);
+        await refreshAll();
+        openPdfModal(data.invoice_number, data.pdf_url);
+      } catch (err) {
+        showToast(`Error: ${err.message}`);
+      }
+    }
+
+    function openPdfModal(number, url) {
+      document.getElementById("pdfModalTitle").textContent = `Invoice ${number}`;
+      document.getElementById("pdfModalNewTab").href = url;
+      document.getElementById("pdfFrame").src = url;
+      document.getElementById("pdfModal").classList.add("open");
+    }
+
+    function closePdfModal() {
+      document.getElementById("pdfModal").classList.remove("open");
+      document.getElementById("pdfFrame").src = "";
+    }
+
+    /* ---------- Clip AI Data Inspector Modal ---------- */
+    async function openClipDataModal(clipId) {
+      document.getElementById("clipDataModal").classList.add("open");
+      document.getElementById("clipDataTitle").textContent = `Cut #${clipId} · AI Scoring Telemetry`;
+      document.getElementById("clipDataBody").innerHTML = `<div style="color:var(--text-dim);">Fetching model scores and waveform telemetry...</div>`;
+      try {
+        const res = await fetch(`/clips/${clipId}/telemetry`);
+        const d = await res.json();
+        if (!res.ok) throw new Error(d.detail || "Failed");
+        const cand = d.candidate || {};
+        const spikes = d.energy_spikes_nearby || [];
+        const shares = d.shares || [];
+        document.getElementById("clipDataBody").innerHTML = `
+          <div class="kpi-grid" style="grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:0;">
+            <div class="kpi-card" style="padding:12px;"><div class="kpi-label">Virality</div><div class="kpi-val" style="font-size:1.3rem;">${d.virality_score}/100</div></div>
+            <div class="kpi-card" style="padding:12px;"><div class="kpi-label">Neural Net</div><div class="kpi-val" style="font-size:1.3rem; color:var(--cyan);">${cand.neural_score ?? "-"}</div></div>
+            <div class="kpi-card" style="padding:12px;"><div class="kpi-label">Ridge Reg (.pkl)</div><div class="kpi-val" style="font-size:1.3rem; color:var(--amber);">${cand.regressor_score ?? "-"}</div></div>
+            <div class="kpi-card" style="padding:12px;"><div class="kpi-label">Audio Peak</div><div class="kpi-val" style="font-size:1.3rem; color:var(--green);">${cand.audio_score ?? "-"}</div></div>
+          </div>
+          <div style="background:rgba(7,9,15,0.9); border:1px solid var(--border); border-radius:12px; padding:12px; font-size:0.83rem;">
+            <div><strong>Source Sequence:</strong> ${escapeHtml(d.job_filename || "-")} · <span class="mono">${formatTime(d.start_sec)} – ${formatTime(d.end_sec)}</span> (${d.duration_sec}s)</div>
+            <div style="margin-top:4px;"><strong>Model Version:</strong> <span class="mono" style="color:var(--cyan);">MRHiSumHighlightNet v${d.model_version}</span> · <strong>Hook Score:</strong> <span class="mono">${cand.text_score ?? "-"}</span></div>
+            <div style="margin-top:6px;"><strong>Nearby Energy Spikes (&ge; 0.65):</strong> ${spikes.length ? spikes.map(s => `${s.sec}s (${s.energy})`).join(", ") : "Standard envelope"}</div>
+          </div>
+          <div class="transcript-box">${highlightTranscript(d.transcript_snippet, d.matched_hooks)}</div>
+          <div style="font-size:0.82rem; color:var(--text-dim);">
+            <strong>Recorded Social Shares (${shares.length}):</strong>
+            ${shares.length ? shares.map(s => `<span class="hook-tag" style="margin-left:4px;">${escapeHtml(s.platform)}</span>`).join("") : "None yet — click Share on the clip card!"}
+          </div>
+        `;
+      } catch (err) {
+        document.getElementById("clipDataBody").innerHTML = `<div style="color:#fca5a5;">Error loading clip telemetry: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function closeClipDataModal() {
+      document.getElementById("clipDataModal").classList.remove("open");
+    }
+
+    /* ---------- Social Media Share Modal ---------- */
+    function selectSharePlatform(plat, btn) {
+      state.sharePlatform = plat;
+      document.querySelectorAll("#channelSelectPills .seg-pill").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function ensureShareModalMarkup() {
+      const modal = document.getElementById("socialPublishDialog");
+      if (document.getElementById("publishClipIdInput")) return;
+      modal.innerHTML = `
+        <div id="socialPublishPanel" class="modal-box-sm">
+          <div class="modal-head">
+            <strong id="socialPublishTitle">Social Media Export &amp; Share</strong>
+            <button class="btn btn-ghost btn-sm" onclick="closeShareModal()">Close</button>
+          </div>
+          <div id="socialPublishBody" class="modal-body">
+            <input type="hidden" id="publishClipIdInput" value="" />
+            <div>
+              <span class="field-label">Select Target Platform</span>
+              <div class="pills-row" id="channelSelectPills">
+                <button type="button" class="seg-pill active" data-plat="youtube" onclick="selectSharePlatform('youtube', this)">YouTube Shorts</button>
+                <button type="button" class="seg-pill" data-plat="instagram" onclick="selectSharePlatform('instagram', this)">Instagram Reels</button>
+                <button type="button" class="seg-pill" data-plat="linkedin" onclick="selectSharePlatform('linkedin', this)">LinkedIn</button>
+                <button type="button" class="seg-pill" data-plat="x" onclick="selectSharePlatform('x', this)">X / Twitter</button>
+              </div>
+            </div>
+            <div>
+              <label class="field-label" for="publishCaptionInput">Auto-Generated Caption &amp; Hashtags</label>
+              <textarea id="publishCaptionInput" class="prompt-input" rows="4"></textarea>
+            </div>
+            <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; color:var(--text-dim); cursor:pointer;">
+              <input type="checkbox" id="publishAndBillChk" checked />
+              Auto-mark cut as Published (+Rs. 15.00 billing + Self-Training signal if unpublished)
+            </label>
+            <div id="publishHistoryBox" style="font-size:0.78rem; color:var(--text-dim);"></div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" style="flex:1;" onclick="submitShareModal()">Record Share &amp; Copy Caption</button>
+              <button type="button" class="btn btn-ghost" onclick="copyText(document.getElementById('publishCaptionInput').value); showToast('Caption copied!');">Copy Only</button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    async function openShareModal(clipId, defaultPlat = "youtube") {
+      ensureShareModalMarkup();
+      const job = state.jobs.find(j => j.clips.some(c => c.id === clipId));
+      const clip = job ? job.clips.find(c => c.id === clipId) : null;
+      document.getElementById("publishClipIdInput").value = String(clipId);
+      document.getElementById("socialPublishTitle").textContent = `Share Cut #${clipId} to Social Media`;
+
+      const hooks = (clip?.matched_hooks || []).map(h => `#${h}`).join(" ");
+      const baseText = (clip?.transcript_snippet || "Check out this AI-edited highlight cut!").slice(0, 180);
+      document.getElementById("publishCaptionInput").value = `${baseText}\n\n#clippingin #Shorts #AI ${hooks}`.trim();
+
+      state.sharePlatform = defaultPlat;
+      document.querySelectorAll("#channelSelectPills .seg-pill").forEach(b => {
+        b.classList.toggle("active", b.dataset.plat === defaultPlat);
+      });
+      document.getElementById("publishAndBillChk").checked = !(clip?.is_published);
+      document.getElementById("publishHistoryBox").textContent = "Loading past share records...";
+      document.getElementById("socialPublishDialog").classList.add("open");
+
+      try {
+        const res = await fetch(`/clips/${clipId}/telemetry`);
+        if (res.ok) {
+          const d = await res.json();
+          const cnt = (d.shares || []).length;
+          document.getElementById("publishHistoryBox").textContent = cnt
+            ? `Previously shared ${cnt} time(s): ${d.shares.map(s => s.platform).join(", ")}`
+            : "Not shared yet. Submitting records this export to SQLite telemetry.";
+        }
+      } catch (e) { /* ignore */ }
+    }
+
+    function closeShareModal() {
+      document.getElementById("socialPublishDialog").classList.remove("open");
+    }
+
+    async function submitShareModal() {
+      const clipId = Number(document.getElementById("publishClipIdInput").value);
+      const caption = document.getElementById("publishCaptionInput").value;
+      const autoPublish = document.getElementById("publishAndBillChk").checked;
+      try {
+        const res = await fetch(`/clips/${clipId}/share`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            platform: state.sharePlatform,
+            caption,
+            auto_publish: autoPublish
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Share failed");
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(caption).catch(() => {});
+        }
+        showToast(`Shared to ${data.platform} · Caption copied! (${data.clip_shares_count} total shares on cut)`);
+        if (data.intent_url) {
+          window.open(data.intent_url, "_blank", "noopener");
+        }
+        closeShareModal();
+        await refreshAll();
+      } catch (err) {
+        showToast(`Share error: ${err.message}`);
+      }
+    }
+
+    /* ---------- AI Model & Dataset Tab ---------- */
+    async function loadSystemInfo() {
+      const wrap = document.getElementById("aiDataContent");
+      try {
+        const res = await fetch("/system/info");
+        const data = await res.json();
+        state.systemInfo = data;
+        const tm = data.trained_model || {};
+        const m = tm.metrics || {};
+        const reg = data.regressor_report || {};
+        const rm = reg.val_metrics || {};
+        const imp = reg.feature_importances || {};
+        const hist = data.self_training_history || [];
+        const vids = tm.videos || [];
+        const impEntries = Object.entries(imp).sort((a, b) => b[1] - a[1]);
+        const maxImp = Math.max(...impEntries.map(e => e[1]), 0.01);
+
+        wrap.innerHTML = `
+          <div class="kpi-grid">
+            <div class="kpi-card"><div class="kpi-label">Active Neural Model</div><div class="kpi-val" style="color:var(--cyan);">v${data.model_version}</div></div>
+            <div class="kpi-card"><div class="kpi-label">MR.HiSum Training Set</div><div class="kpi-val">${tm.total_videos_trained || 0} vids</div></div>
+            <div class="kpi-card"><div class="kpi-label">Val MAP@50 (PyTorch)</div><div class="kpi-val" style="color:var(--violet);">${m.val_map50 ?? "-"}</div></div>
+            <div class="kpi-card"><div class="kpi-label">Ridge Regressor RMSE</div><div class="kpi-val" style="color:var(--green);">${rm.rmse ?? "-"}</div></div>
+          </div>
+
+          <div class="two-col">
+            <div class="panel-card" style="margin-bottom:0;">
+              <h3 style="margin:0 0 12px;">PyTorch &amp; scikit-learn Evaluation Metrics</h3>
+              <table>
+                <thead><tr><th>Model Component</th><th>Val MSE</th><th>MAE</th><th>Key Score</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><strong>${escapeHtml(tm.model_name || "MRHiSumHighlightNet")}</strong></td>
+                    <td class="mono">${m.best_val_mse ?? "-"}</td>
+                    <td class="mono">${m.val_mae ?? "-"}</td>
+                    <td class="mono">MAP@50: <strong>${m.val_map50 ?? "-"}</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>${escapeHtml(reg.selected_model || "RidgeRegression")} (.pkl)</strong></td>
+                    <td class="mono">${rm.mse ?? "-"}</td>
+                    <td class="mono">${rm.mae ?? "-"}</td>
+                    <td class="mono">RMSE: <strong>${rm.rmse ?? "-"}</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+              <h3 style="margin:18px 0 10px; font-size:0.94rem;">Top Audio/Visual Feature Importances</h3>
+              ${impEntries.slice(0, 6).map(([k, v]) => `
+                <div class="feat-row">
+                  <span class="mono">${escapeHtml(k)}</span>
+                  <div class="feat-track"><div class="feat-bar" style="width:${Math.round((v / maxImp) * 100)}%"></div></div>
+                  <span class="mono" style="text-align:right;">${v}</span>
+                </div>
+              `).join("") || `<div style="color:var(--text-dim);">No regressor importances found.</div>`}
+            </div>
+
+            <div class="panel-card" style="margin-bottom:0;">
+              <h3 style="margin:0 0 10px;">Live Database &amp; Self-Training Replay</h3>
+              <div style="font-size:0.84rem; color:var(--text-dim); margin-bottom:12px;">
+                Sequences: <strong>${data.counts.total_jobs}</strong> · Clips: <strong>${data.counts.total_clips}</strong> · Published: <strong>${data.counts.published_clips}</strong> · Social Shares: <strong>${data.counts.social_shares}</strong>
+              </div>
+              <div class="mono" style="max-height:175px; overflow:auto; background:rgba(6,8,13,0.9); border:1px solid var(--border); border-radius:11px; padding:10px; font-size:0.75rem; line-height:1.6;">
+                ${hist.length ? hist.map(h => `v${h.model_version} · ${escapeHtml(h.trigger)} · ${h.accepted ? "ACCEPTED" : "GATED"} · mse ${h.new_val_mse}`).join("<br/>") : "No replay rounds logged yet."}
+              </div>
+              <details style="margin-top:12px;">
+                <summary style="cursor:pointer; color:var(--cyan); font-weight:600;">Inspect ${vids.length} MR.HiSum Ground-Truth Training Videos (${tm.total_frames_1s || 0} frames)</summary>
+                <div class="mono" style="max-height:160px; overflow:auto; margin-top:8px; font-size:0.75rem; line-height:1.6; color:var(--text-dim);">
+                  ${vids.map(v => `${escapeHtml(v.video_id)} · yt:${escapeHtml(v.youtube_id)} · ${v.frames}s`).join("<br/>")}
+                </div>
+              </details>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        wrap.innerHTML = `<div class="empty-state">Unable to load system info: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    /* ---------- Contact Form Handler ---------- */
+    async function submitContactForm(e) {
+      e.preventDefault();
+      const btn = document.getElementById("contactSubmitBtn");
+      const banner = document.getElementById("contactStatusBanner");
+      btn.disabled = true;
+      banner.textContent = "";
+      try {
+        const payload = {
+          name: document.getElementById("contactName").value,
+          email: document.getElementById("contactEmail").value,
+          subject: document.getElementById("contactSubject").value,
+          message: document.getElementById("contactMessage").value
+        };
+        const res = await fetch("/contact", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Submission failed");
+        banner.style.color = "var(--green)";
+        banner.textContent = `Ticket #${data.id} saved (${data.status}). ${data.detail}`;
+        showToast(`Message #${data.id} sent to Admin Ops Console!`);
+        document.getElementById("contactForm").reset();
+      } catch (err) {
+        banner.style.color = "#fca5a5";
+        banner.textContent = err.message;
+        showToast(`Contact error: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function copyText(text) {
+      navigator.clipboard.writeText(text || "");
+      showToast("Copied to clipboard.");
+    }
+
+    function renderProjectPills() {
+      const container = document.getElementById("projectPills");
+      if (!state.jobs.length) {
+        container.innerHTML = "";
+        return;
+      }
+      if (!state.activeJobId || !state.jobs.some(j => j.id === state.activeJobId)) {
+        state.activeJobId = state.jobs[0].id;
+      }
+
+      container.innerHTML = state.jobs.map(job => `
+        <button class="proj-pill ${job.id === state.activeJobId ? "active" : ""}" onclick="state.activeJobId=${job.id}; renderProjectPills(); renderActiveJob();">
+          <span class="mono">#${job.id}</span>
+          <span>${escapeHtml(job.filename)}</span>
+          <span class="badge ${escapeHtml(job.status)}">${escapeHtml(job.status)}</span>
+        </button>
+      `).join("");
+    }
+
+    function renderActiveJob() {
+      const workspace = document.getElementById("clipsWorkspace");
+      const headerBar = document.getElementById("projectHeaderBar");
+      const job = state.jobs.find(j => j.id === state.activeJobId);
+
+      if (!job) {
+        headerBar.style.display = "none";
+        if (!state.uploading) document.getElementById("progressBox").classList.remove("visible");
+        workspace.innerHTML = `<div class="empty-state"><h3 style="margin:0 0 6px; color:var(--text);">Timeline Bin Empty</h3><div>Drop raw footage into the Source Monitor above to extract 9:16 cuts.</div></div>`;
+        return;
+      }
+
+      if (job.status === "PROCESSING") {
+        updateProgressStepper(job.progress_pct || 20, job.stage, job.stage_detail || "Rendering...");
+      } else if (!state.uploading) {
+        if (job.status === "COMPLETED") {
+          updateProgressStepper(100, "COMPLETED", job.stage_detail || "Render Complete · Ready");
+        } else {
+          document.getElementById("progressBox").classList.remove("visible");
+        }
+      }
+
+      headerBar.style.display = "flex";
+      const hasUnpublished = job.clips.some(c => !c.is_published);
+      const hasPublished = job.clips.some(c => c.is_published);
+      document.getElementById("publishAllBtn").disabled = !hasUnpublished || job.status !== "COMPLETED";
+      document.getElementById("deleteProjBtn").disabled = hasPublished || job.status === "PROCESSING";
+      document.getElementById("projectMeta").innerHTML =
+        `<span class="mono" style="color:var(--amber);">SEQ #${job.id}</span> · ${escapeHtml(job.filename)} · <strong>${job.clips.length}</strong> cut(s) on timeline`;
+
+      if (job.status === "PROCESSING") {
+        workspace.innerHTML = `<div class="empty-state"><h3 style="margin:0 0 6px; color:var(--text);">AI Render Queue Active...</h3><div>${escapeHtml(job.stage_detail || "Extracting A1 audio, scoring with MRHiSum + RidgeRegressor, and reframing 9:16.")}</div></div>`;
+        return;
+      }
+
+      if (job.status === "FAILED") {
+        workspace.innerHTML = `<div class="empty-state"><h3 style="margin:0 0 6px; color:#fca5a5;">Render Failed</h3><div>${escapeHtml(job.stage_detail || "Check console telemetry for traceback details.")}</div></div>`;
+        return;
+      }
+
+      const sortMode = document.getElementById("sortSelect").value;
+      const filterMode = document.getElementById("filterSelect").value;
+      let clips = [...job.clips];
+
+      if (filterMode === "published") clips = clips.filter(c => c.is_published);
+      if (filterMode === "unpublished") clips = clips.filter(c => !c.is_published);
+
+      if (sortMode === "timeline") {
+        clips.sort((a, b) => a.start_sec - b.start_sec);
+      } else {
+        clips.sort((a, b) => (b.virality_score - a.virality_score) || (a.start_sec - b.start_sec));
+      }
+
+      if (!clips.length) {
+        workspace.innerHTML = `<div class="empty-state">No timeline cuts match the current filter.</div>`;
+        return;
+      }
+
+      workspace.innerHTML = `<div class="clips-container ${state.layout === "list" ? "list-view" : "grid-view"}">
+        ${clips.map((clip, i) => {
+          const vs = clip.virality_score || Math.min(99, Math.max(1, Math.round((clip.highlight_score || 0) * 100)));
+          const tier = vs >= 75 ? "high" : (vs >= 45 ? "mid" : "low");
+          const audioPct = Math.min(98, Math.max(35, Math.round(vs * 0.95)));
+          const hookPct = Math.min(99, Math.max(25, (clip.matched_hooks?.length || 0) * 28 + 25));
+          const framePct = 96;
+          const hooksHtml = (clip.matched_hooks || []).length
+            ? clip.matched_hooks.map(h => `<span class="hook-tag">#${escapeHtml(h)}</span>`).join("")
+            : `<span class="hook-tag" style="opacity:0.7;">#rms-peak</span>`;
+
+          return `
+            <article class="clip-card">
+              <div class="monitor-head">
+                <span>CAM-0${i + 1} · V1 9:16</span>
+                <span style="color:var(--cyan);">REC.709 · ${clip.duration_sec}s</span>
+              </div>
+
+              <div class="video-shell">
+                <video controls preload="metadata" src="${escapeHtml(clip.clip_url)}"></video>
+                <span class="time-chip">TC ${formatTime(clip.start_sec)} – ${formatTime(clip.end_sec)}</span>
+                ${clip.is_published ? `<span class="pub-ribbon">&#10003; PUBLISHED</span>` : ""}
+              </div>
+
+              <div class="clip-body">
+                <div class="score-header">
+                  <div class="virality-badge">
+                    <div class="score-ring ${tier}">${vs}</div>
+                    <div>
+                      <div style="font-weight:800; font-size:0.95rem;">Cut #${i + 1} · Virality Score</div>
+                      <div style="font-size:0.76rem; color:var(--text-dim);">Duration ${clip.duration_sec}s · Face-Locked 9:16</div>
+                    </div>
+                  </div>
+                  <button class="btn btn-ghost btn-xs" onclick="openClipDataModal(${clip.id})">AI Data</button>
+                </div>
+
+                <div class="pillars">
+                  <div class="pillar">
+                    <div class="pillar-top"><span>A1 PEAK</span><span>${audioPct}%</span></div>
+                    <div class="pillar-bar"><div class="pillar-fill" style="width:${audioPct}%"></div></div>
+                  </div>
+                  <div class="pillar">
+                    <div class="pillar-top"><span>EDL HOOK</span><span>${hookPct}%</span></div>
+                    <div class="pillar-bar"><div class="pillar-fill" style="width:${hookPct}%"></div></div>
+                  </div>
+                  <div class="pillar">
+                    <div class="pillar-top"><span>CV CROP</span><span>${framePct}%</span></div>
+                    <div class="pillar-bar"><div class="pillar-fill" style="width:${framePct}%"></div></div>
+                  </div>
+                </div>
+
+                <div class="hooks-row">${hooksHtml}</div>
+
+                <div class="transcript-box">${highlightTranscript(clip.transcript_snippet, clip.matched_hooks)}</div>
+
+                <div class="clip-actions">
+                  <button
+                    class="btn ${clip.is_published ? "btn-ghost" : "btn-emerald"} btn-sm"
+                    style="flex:1;"
+                    ${clip.is_published ? "disabled" : ""}
+                    onclick="publishClip(${clip.id})">
+                    ${clip.is_published ? "Published ✓ (Rs. 15)" : "Publish Cut · Rs. 15"}
+                  </button>
+                  <button class="btn btn-cyan btn-sm" onclick="openShareModal(${clip.id}, 'youtube')">Share</button>
+                  <a class="btn btn-ghost btn-sm" href="${escapeHtml(clip.clip_url)}" download>Export</a>
+                  <button class="btn btn-ghost btn-sm" onclick='copyText(${JSON.stringify(clip.transcript_snippet || "")})'>Copy</button>
+                </div>
+              </div>
+            </article>
+          `;
+        }).join("")}
+      </div>`;
+      bind3DTiltCards();
+    }
+
+    function renderBilling() {
+      if (!state.billing) return;
+      const s = state.billing;
+      document.getElementById("navPending").textContent = `Rs. ${s.pending_amount.toFixed(2)}`;
+      document.getElementById("navUnbilledCount").textContent = `${s.unbilled_count} clip${s.unbilled_count === 1 ? "" : "s"}`;
+      document.getElementById("navInvoiceBtn").disabled = s.unbilled_count === 0;
+      document.getElementById("billingGenBtn").disabled = s.unbilled_count === 0;
+
+      document.getElementById("kpiTotalClips").textContent = s.total_clips;
+      document.getElementById("kpiPublished").textContent = s.published_count;
+      document.getElementById("kpiPending").textContent = `Rs. ${s.pending_amount.toFixed(2)}`;
+      document.getElementById("kpiInvoiced").textContent = `Rs. ${s.total_invoiced_amount.toFixed(2)}`;
+
+      const wrap = document.getElementById("invoicesTableWrap");
+      if (!state.invoices.length) {
+        wrap.innerHTML = `<div class="empty-state">No invoices yet. Publish any cut in the Timeline Studio, then click <strong>Generate PDF Invoice</strong>.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Invoice #</th>
+              <th>Cuts Billed</th>
+              <th>Rate</th>
+              <th>Total (INR)</th>
+              <th>Generated (UTC)</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${state.invoices.map(inv => `
+              <tr>
+                <td class="mono"><strong>${escapeHtml(inv.invoice_number)}</strong></td>
+                <td>${inv.published_clip_count}</td>
+                <td>Rs. ${inv.rate_per_clip.toFixed(2)}</td>
+                <td><strong style="color:var(--green);">Rs. ${inv.total_amount.toFixed(2)}</strong></td>
+                <td class="mono">${escapeHtml((inv.created_at || "").replace("T", " ").slice(0, 19))}</td>
+                <td>
+                  <button class="btn btn-ghost btn-sm" onclick='openPdfModal(${JSON.stringify(inv.invoice_number)}, ${JSON.stringify(inv.pdf_url)})'>Preview PDF</button>
+                  <a class="btn btn-ghost btn-sm" href="${escapeHtml(inv.pdf_url)}" download>Download</a>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+    }
+
+    async function refreshAll() {
+      const [jobsRes, billingRes] = await Promise.all([
+        fetch("/jobs"),
+        fetch("/billing")
+      ]);
+      state.jobs = await jobsRes.json();
+      const bData = await billingRes.json();
+      state.billing = bData.summary;
+      state.invoices = bData.invoices;
+
+      renderProjectPills();
+      renderActiveJob();
+      renderBilling();
+
+      const hasProcessing = state.jobs.some(j => j.status === "PROCESSING");
+      if (hasProcessing && !state.pollTimer) {
+        state.pollTimer = setInterval(refreshAll, 2000);
+      } else if (!hasProcessing && state.pollTimer) {
+        clearInterval(state.pollTimer);
+        state.pollTimer = null;
+      }
+    }
+
+    refreshAll();
+  </script>
+</body>
+</html>

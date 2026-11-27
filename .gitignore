@@ -1,0 +1,17 @@
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite
+*.log
+.env
+data/
+uploads/*
+clips/*
+invoices/*
+backups/*
+!uploads/.gitkeep
+!clips/.gitkeep
+!invoices/.gitkeep
+!backups/.gitkeep
