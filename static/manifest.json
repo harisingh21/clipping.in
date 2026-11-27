@@ -1,0 +1,17 @@
+{
+  "name": "clipping.in — 3D AI Video Studio",
+  "short_name": "clipping.in",
+  "description": "3D AI Video Highlight Extraction & Dynamic Pay-Per-Publish Suite",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#040508",
+  "theme_color": "#040508",
+  "icons": [
+    {
+      "src": "/static/clipping-icon-3d.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
